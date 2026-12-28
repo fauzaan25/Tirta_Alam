@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --color-primary-dark: #10054D;
+    --color-primary: #151F62;
+    --color-muted: #787A91;
+    --color-bg: #EEEEEE;
+    --color-surface: #FFFFFF;
+}
+
+@layer base {
+    html,
+    body {
+        background-color: var(--color-bg);
+        color: var(--color-primary-dark);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--color-muted);
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--color-primary);
+        --tw-ring-color: rgba(21, 31, 98, 0.25);
+    }
+
+    table thead {
+        background-color: var(--color-bg);
+    }
+
+    table thead th {
+        color: var(--color-primary-dark);
+    }
+}

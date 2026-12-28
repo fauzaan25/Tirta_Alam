@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Requests\User;
+
+use App\Models\User;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreUserRequest extends FormRequest
+{
+    /**
+     * Otorisasi Form Request: hanya user yang memiliki wewenang create User (Admin).
+     */
+    public function authorize(): bool
+    {
+        return $this->user() && $this->user()->can('create', User::class);
+    }
+
+    /**
+     * Aturan validasi tambah pengguna baru.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'nama' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:user,email'],
+            'no_telepon' => ['required', 'string', 'max:20'],
+            'role' => ['required', 'in:admin,owner,kasir,pengunjung'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ];
+    }
+
+    /**
+     * Pesan validasi berbahasa Indonesia.
+     */
+    public function messages(): array
+    {
+        return [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max' => 'Nama lengkap maksimal 255 karakter.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email ini sudah terdaftar di sistem.',
+            'no_telepon.required' => 'Nomor telepon wajib diisi.',
+            'role.required' => 'Peran (role) pengguna wajib dipilih.',
+            'role.in' => 'Peran pengguna harus salah satu dari: admin, owner, kasir, atau pengunjung.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ];
+    }
+}
+
