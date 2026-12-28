@@ -43,11 +43,13 @@ class UserPolicy
 
     /**
      * Menentukan apakah user boleh menghapus data pengguna.
-     * Hanya Admin yang boleh, dan Admin tidak boleh menghapus akunnya sendiri.
+     * Hanya Admin yang boleh, dan Admin tidak boleh menghapus akunnya sendiri
+     * maupun akun admin terakhir yang tersisa.
      */
     public function delete(User $authUser, User $model): bool
     {
-        return $authUser->isAdmin() && $authUser->id !== $model->id;
+        return $authUser->isAdmin()
+            && $authUser->id !== $model->id
+            && ! $model->isLastAdmin();
     }
 }
-

@@ -66,8 +66,8 @@ class Pembayaran extends Model
     public function getJenisTransaksiAttribute(): string
     {
         return match ($this->payable_type) {
-            PembelianTiket::class => 'Pembelian Tiket',
-            Penyewaan::class => 'Penyewaan Fasilitas',
+            'tiket', PembelianTiket::class => 'Pembelian Tiket',
+            'sewa', Penyewaan::class => 'Penyewaan Fasilitas',
             default => 'Transaksi',
         };
     }
@@ -141,5 +141,20 @@ class Pembayaran extends Model
     public function scopeMetode(Builder $query, string $metode): Builder
     {
         return $query->where('metode', $metode);
+    }
+
+    /**
+     * Query pembayaran untuk model transaksi tertentu yang toleran terhadap
+     * baris lama ber-payable_type FQCN maupun alias morph map ("tiket"/"sewa").
+     */
+    public static function queryUntukPayable(PembelianTiket|Penyewaan $payable): Builder
+    {
+        $tipe = $payable instanceof PembelianTiket
+            ? ['tiket', PembelianTiket::class]
+            : ['sewa', Penyewaan::class];
+
+        return static::query()
+            ->whereIn('payable_type', $tipe)
+            ->where('payable_id', $payable->getKey());
     }
 }

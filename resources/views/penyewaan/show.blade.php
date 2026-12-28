@@ -85,7 +85,11 @@
                     <div class="bg-white rounded-2xl border border-muted/30 shadow-sm p-5">
                         <h3 class="text-sm font-bold text-primary-dark mb-1">Ubah Status Penyewaan</h3>
                         <p class="text-xs text-muted mb-4">Konfirmasi jadwal, tandai selesai, atau batalkan penyewaan.</p>
+                        @if ($penyewaan->status === 'menunggu')
+                            <p class="text-xs text-primary bg-canvas rounded-lg p-2.5 mb-3">Status <strong>Terkonfirmasi</strong> hanya dapat diberikan melalui verifikasi pembayaran atau pencatatan pembayaran tunai.</p>
+                        @endif
 
+                        @if (count($statusList) > 1)
                         <form method="POST" action="{{ route('penyewaan.update-status', $penyewaan) }}" x-data="{ submitting: false }" @submit="submitting = true" class="space-y-4">
                             @csrf
                             @method('PATCH')
@@ -106,6 +110,9 @@
                                 <span x-text="submitting ? 'Menyimpan...' : 'Simpan Status Baru'">Simpan Status Baru</span>
                             </button>
                         </form>
+                        @else
+                            <p class="text-xs text-muted bg-canvas rounded-lg p-3">Status penyewaan sudah final (<strong>{{ $penyewaan->status_label }}</strong>) dan tidak dapat diubah lagi.</p>
+                        @endif
                     </div>
 
                     @if (Auth::user()->isAdmin())

@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\User;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -30,8 +32,8 @@ class UpdateUserRequest extends FormRequest
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('user', 'email')->ignore($userId)],
             'no_telepon' => ['required', 'string', 'max:20'],
-            'role' => ['required', 'in:admin,owner,kasir,pengunjung'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', Rule::in(Role::values())],
+            'password' => ['nullable', 'string', Password::defaults(), 'confirmed'],
         ];
     }
 
@@ -54,4 +56,3 @@ class UpdateUserRequest extends FormRequest
         ];
     }
 }
-

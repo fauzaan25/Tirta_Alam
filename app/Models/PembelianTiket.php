@@ -8,10 +8,36 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class PembelianTiket extends Model
 {
     use HasFactory;
+
+    /**
+     * Peta transisi status manual yang diizinkan.
+     * Status "terverifikasi" hanya boleh dicapai melalui PembayaranService.
+     *
+     * @var array<string, array<int, string>>
+     */
+    public const STATUS_TRANSITIONS = [
+        'menunggu' => ['dibatalkan'],
+        'terverifikasi' => ['selesai', 'dibatalkan'],
+        'selesai' => [],
+        'dibatalkan' => [],
+    ];
+
+    /**
+     * Label seluruh status untuk filter dan tampilan.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_LABELS = [
+        'menunggu' => 'Menunggu',
+        'terverifikasi' => 'Terverifikasi / Lunas',
+        'selesai' => 'Selesai / Terpakai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
 
     protected $table = 'pembelian_tiket';
 
@@ -56,6 +82,61 @@ class PembelianTiket extends Model
         } while (static::where('kode_tiket', $kode)->exists());
 
         return $kode;
+    }
+
+    /**
+     * Mengecek apakah perubahan status manual dari $statusLama ke $statusBaru diizinkan.
+     */
+    public static function transisiDiizinkan(?string $statusLama, string $statusBaru): bool
+    {
+        return in_array($statusBaru, self::STATUS_TRANSITIONS[$statusLama] ?? [], true);
+    }
+
+    /**
+     * Daftar opsi status (status saat ini + target transisi yang diizinkan).
+     *
+     * @return array<string, string>
+     */
+    public static function opsiStatusUntuk(?string $statusSaatIni): array
+    {
+        $keys = array_values(array_unique(array_merge(
+            [$statusSaatIni],
+            self::STATUS_TRANSITIONS[$statusSaatIni] ?? []
+        )));
+
+        $opsi = [];
+        foreach ($keys as $key) {
+            if ($key !== null && isset(self::STATUS_LABELS[$key])) {
+                $opsi[$key] = self::STATUS_LABELS[$key];
+            }
+        }
+
+        return $opsi;
+    }
+
+    /**
+     * Menjalankan pembuatan transaksi dengan retry bila terkena bentrok kode unik.
+     * Jalankan di luar closure DB::transaction agar setiap percobaan memakai transaksi baru.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $buat
+     * @return T
+     */
+    public static function buatDenganKodeUnik(callable $buat, int $percobaan = 5): mixed
+    {
+        $sisaPercobaan = max(1, $percobaan);
+
+        while (true) {
+            try {
+                return $buat();
+            } catch (UniqueConstraintViolationException $e) {
+                $sisaPercobaan--;
+                if ($sisaPercobaan <= 0) {
+                    throw $e;
+                }
+            }
+        }
     }
 
     /**

@@ -65,10 +65,11 @@ class PembayaranPolicy
     }
 
     /**
-     * Hanya Admin yang dapat menghapus data pembayaran.
+     * Hanya Admin yang dapat menghapus data pembayaran berstatus menunggu/ditolak.
+     * Pembayaran diverifikasi tidak boleh dihapus secara mandiri.
      */
     public function delete(User $user, Pembayaran $pembayaran): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() && $pembayaran->status !== 'diverifikasi';
     }
 }

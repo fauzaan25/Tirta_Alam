@@ -118,7 +118,9 @@ Route::middleware('auth')->group(function () {
     // Khusus Pengunjung: beli tiket online, riwayat pembelian, dan detail e-tiket
     Route::middleware('role:pengunjung')->group(function () {
         Route::get('/beli-tiket', [PembelianTiketController::class, 'createOnline'])->name('pembelian-tiket.pengunjung.create');
-        Route::post('/beli-tiket', [PembelianTiketController::class, 'storeOnline'])->name('pembelian-tiket.pengunjung.store');
+        Route::post('/beli-tiket', [PembelianTiketController::class, 'storeOnline'])
+            ->middleware('throttle:20,1')
+            ->name('pembelian-tiket.pengunjung.store');
         Route::get('/tiket-saya', [PembelianTiketController::class, 'riwayatPengunjung'])->name('pembelian-tiket.pengunjung.index');
         Route::get('/tiket-saya/{pembelianTiket}', [PembelianTiketController::class, 'showPengunjung'])
             ->whereNumber('pembelianTiket')
@@ -128,7 +130,9 @@ Route::middleware('auth')->group(function () {
     // Khusus Admin & Kasir: transaksi loket walk-in, verifikasi/ubah status, dan cetak struk
     Route::middleware('role:admin,kasir')->group(function () {
         Route::get('/pembelian-tiket/loket', [PembelianTiketController::class, 'createLoket'])->name('pembelian-tiket.loket.create');
-        Route::post('/pembelian-tiket/loket', [PembelianTiketController::class, 'storeLoket'])->name('pembelian-tiket.loket.store');
+        Route::post('/pembelian-tiket/loket', [PembelianTiketController::class, 'storeLoket'])
+            ->middleware('throttle:30,1')
+            ->name('pembelian-tiket.loket.store');
         Route::patch('/pembelian-tiket/{pembelianTiket}/status', [PembelianTiketController::class, 'updateStatus'])
             ->whereNumber('pembelianTiket')
             ->name('pembelian-tiket.update-status');
@@ -165,6 +169,7 @@ Route::middleware('auth')->group(function () {
             ->name('penyewaan.pengunjung.create');
         Route::post('/sewa/{fasilitasSewa}', [PenyewaanController::class, 'storeOnline'])
             ->whereNumber('fasilitasSewa')
+            ->middleware('throttle:20,1')
             ->name('penyewaan.pengunjung.store');
         Route::get('/sewa-saya', [PenyewaanController::class, 'riwayatPengunjung'])->name('penyewaan.pengunjung.index');
         Route::get('/sewa-saya/{penyewaan}', [PenyewaanController::class, 'showPengunjung'])
@@ -175,7 +180,9 @@ Route::middleware('auth')->group(function () {
     // Khusus Admin & Kasir: input penyewaan loket & ubah status
     Route::middleware('role:admin,kasir')->group(function () {
         Route::get('/penyewaan/loket', [PenyewaanController::class, 'createLoket'])->name('penyewaan.loket.create');
-        Route::post('/penyewaan/loket', [PenyewaanController::class, 'storeLoket'])->name('penyewaan.loket.store');
+        Route::post('/penyewaan/loket', [PenyewaanController::class, 'storeLoket'])
+            ->middleware('throttle:30,1')
+            ->name('penyewaan.loket.store');
         Route::patch('/penyewaan/{penyewaan}/status', [PenyewaanController::class, 'updateStatus'])
             ->whereNumber('penyewaan')
             ->name('penyewaan.update-status');
@@ -240,6 +247,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/bayar/{jenis}/{id}', [PembayaranController::class, 'storeOnline'])
             ->whereIn('jenis', ['tiket', 'sewa'])
             ->whereNumber('id')
+            ->middleware('throttle:20,1')
             ->name('pembayaran.pengunjung.store');
     });
 

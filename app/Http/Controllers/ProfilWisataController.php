@@ -35,10 +35,10 @@ class ProfilWisataController extends Controller
 
         // Filter pencarian judul atau isi
         if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('isi', 'like', "%{$search}%");
+            [$pattern, $escape] = self::polaLikeAman(trim($request->search));
+            $query->where(function ($q) use ($pattern, $escape) {
+                $q->whereRaw("judul LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhereRaw("isi LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 

@@ -50,7 +50,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs font-medium text-muted uppercase tracking-wider">Total Pengguna</p>
-                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\User::count() }}</p>
+                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['total_pengguna'] }}</p>
                         <p class="text-xs text-muted mt-1">Admin, Owner, Kasir, Pengunjung</p>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-canvas text-primary flex items-center justify-center">
@@ -66,8 +66,8 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs font-medium text-muted uppercase tracking-wider">Master Jenis Tiket</p>
-                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\Tiket::where('aktif', true)->count() }}</p>
-                        <p class="text-xs text-muted mt-1">Rp20.000 / orang (aktif)</p>
+                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['tiket_aktif'] }}</p>
+                        <p class="text-xs text-muted mt-1">{{ $kpi['label_harga_tiket'] }}</p>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-canvas text-primary flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,8 +82,8 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs font-medium text-muted uppercase tracking-wider">Fasilitas Sewa</p>
-                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\FasilitasSewa::count() }}</p>
-                        <p class="text-xs text-muted mt-1">2 Aula & 3 Penginapan</p>
+                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['total_fasilitas_sewa'] }}</p>
+                        <p class="text-xs text-muted mt-1">{{ $kpi['label_fasilitas_sewa'] }}</p>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-canvas text-primary flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,8 +98,8 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs font-medium text-muted uppercase tracking-wider">Data Profil & Wahana</p>
-                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\ProfilWisata::count() }}</p>
-                        <p class="text-xs text-muted mt-1">4 Kolam + 8 Wahana Utama</p>
+                        <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['total_profil_wisata'] }}</p>
+                        <p class="text-xs text-muted mt-1">{{ $kpi['label_profil_wisata'] }}</p>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-canvas text-primary flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,22 +125,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Estimasi Kunjungan</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\PembelianTiket::where('status', 'terverifikasi')->sum('jumlah') }} Orang</p>
-                <p class="text-xs text-muted mt-1">Berdasarkan tiket terverifikasi</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">{{ number_format($kpi['total_pengunjung'], 0, ',', '.') }} Orang</p>
+                <p class="text-xs text-muted mt-1">Tiket terverifikasi / selesai</p>
             </div>
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
-                <p class="text-xs font-medium text-muted uppercase tracking-wider">Total Pendapatan Tiket</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">Rp{{ number_format(\App\Models\PembelianTiket::where('status', 'terverifikasi')->sum('total_harga'), 0, ',', '.') }}</p>
-                <p class="text-xs text-muted mt-1">Transaksi lunas</p>
+                <p class="text-xs font-medium text-muted uppercase tracking-wider">Total Pendapatan</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">Rp{{ number_format($kpi['total_pendapatan'], 0, ',', '.') }}</p>
+                <p class="text-xs text-muted mt-1">Tiket &amp; penyewaan terverifikasi</p>
             </div>
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Penyewaan Aktif</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\Penyewaan::where('status', 'terkonfirmasi')->count() }}</p>
-                <p class="text-xs text-muted mt-1">Aula & Penginapan</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['penyewaan_aktif'] }}</p>
+                <p class="text-xs text-muted mt-1">Status terkonfirmasi (aula &amp; penginapan)</p>
             </div>
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Pembayaran Menunggu</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\Pembayaran::where('status', 'menunggu')->count() }}</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['pembayaran_menunggu'] }}</p>
                 <p class="text-xs text-muted mt-1">Perlu verifikasi kasir</p>
             </div>
         </div>
@@ -150,22 +150,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Tiket Reguler</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">Rp20.000</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['label_harga_tiket_reguler'] }}</p>
                 <p class="text-xs text-muted mt-1">Harga loket per orang</p>
             </div>
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Verifikasi Pembayaran</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\Pembayaran::where('status', 'menunggu')->count() }}</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['pembayaran_menunggu'] }}</p>
                 <p class="text-xs text-muted mt-1">Menunggu ditinjau</p>
             </div>
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Transaksi Loket Hari Ini</p>
-                <p class="text-2xl font-bold text-primary-dark mt-1">{{ \App\Models\PembelianTiket::whereDate('created_at', today())->where('sumber', 'loket')->count() }}</p>
+                <p class="text-2xl font-bold text-primary-dark mt-1">{{ $kpi['transaksi_loket_hari_ini'] }}</p>
                 <p class="text-xs text-muted mt-1">Walk-in tanpa akun</p>
             </div>
             <div class="bg-white rounded-xl p-5 shadow-xs border border-muted/30">
                 <p class="text-xs font-medium text-muted uppercase tracking-wider">Jam Layanan Loket</p>
-                <p class="text-xl font-bold text-primary-dark mt-1">08.00 - 16.30</p>
+                <p class="text-xl font-bold text-primary-dark mt-1">{{ $kpi['jam_layanan'] }}</p>
                 <p class="text-xs text-muted mt-1">Waktu Indonesia Barat</p>
             </div>
         </div>

@@ -28,10 +28,10 @@ class TiketController extends Controller
 
         // Pencarian berdasarkan nama tiket atau keterangan
         if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_tiket', 'like', "%{$search}%")
-                  ->orWhere('keterangan', 'like', "%{$search}%");
+            [$pattern, $escape] = self::polaLikeAman(trim($request->search));
+            $query->where(function ($q) use ($pattern, $escape) {
+                $q->whereRaw("nama_tiket LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhereRaw("keterangan LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 

@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class PembayaranService
 {
@@ -26,6 +27,8 @@ class PembayaranService
     /**
      * Menyimpan unggahan bukti pembayaran dari pengunjung dengan nama file acak (UUID).
      * Status awal pembayaran: "menunggu".
+     *
+     * @throws InvalidArgumentException
      */
     public function buatPembayaranOnline(
         PembelianTiket|Penyewaan $payable,
@@ -40,9 +43,26 @@ class PembayaranService
 
         try {
             return DB::transaction(function () use ($payable, $metode, $path, $catatan) {
-                return $payable->pembayarans()->create([
+                /** @var PembelianTiket|Penyewaan $terkunci */
+                $terkunci = $payable->newQuery()
+                    ->lockForUpdate()
+                    ->findOrFail($payable->getKey());
+
+                if ($terkunci->status !== 'menunggu') {
+                    throw new InvalidArgumentException(
+                        'Transaksi ini tidak lagi berstatus menunggu pembayaran (status saat ini: ' . $terkunci->status_label . ').'
+                    );
+                }
+
+                if (Pembayaran::queryUntukPayable($terkunci)->whereIn('status', ['menunggu', 'diverifikasi'])->exists()) {
+                    throw new InvalidArgumentException('Bukti pembayaran sebelumnya masih dalam proses verifikasi atau sudah diverifikasi.');
+                }
+
+                return Pembayaran::create([
+                    'payable_type' => $terkunci->getMorphClass(),
+                    'payable_id' => $terkunci->getKey(),
                     'metode' => $metode,
-                    'jumlah' => (float) $payable->total_harga,
+                    'jumlah' => (float) $terkunci->total_harga,
                     'tanggal_bayar' => now(),
                     'bukti_pembayaran' => $path,
                     'status' => 'menunggu',
@@ -60,6 +80,8 @@ class PembayaranService
     /**
      * Mencatat pembayaran tunai langsung oleh kasir/admin (tanpa bukti)
      * dengan status langsung "diverifikasi" dan memperbarui status transaksi terkait.
+     *
+     * @throws InvalidArgumentException
      */
     public function catatPembayaranTunai(
         PembelianTiket|Penyewaan $payable,
@@ -67,9 +89,24 @@ class PembayaranService
         ?string $catatan = null
     ): Pembayaran {
         return DB::transaction(function () use ($payable, $petugas, $catatan) {
-            $pembayaran = $payable->pembayarans()->create([
+            /** @var PembelianTiket|Penyewaan $terkunci */
+            $terkunci = $payable->newQuery()
+                ->lockForUpdate()
+                ->findOrFail($payable->getKey());
+
+            if ($terkunci->status === 'dibatalkan') {
+                throw new InvalidArgumentException('Transaksi yang dibatalkan tidak dapat dicatat pembayarannya.');
+            }
+
+            if (Pembayaran::queryUntukPayable($terkunci)->where('status', 'diverifikasi')->exists()) {
+                throw new InvalidArgumentException('Transaksi tersebut sudah memiliki pembayaran yang diverifikasi.');
+            }
+
+            $pembayaran = Pembayaran::create([
+                'payable_type' => $terkunci->getMorphClass(),
+                'payable_id' => $terkunci->getKey(),
                 'metode' => 'tunai',
-                'jumlah' => (float) $payable->total_harga,
+                'jumlah' => (float) $terkunci->total_harga,
                 'tanggal_bayar' => now(),
                 'bukti_pembayaran' => null,
                 'status' => 'diverifikasi',
@@ -77,7 +114,8 @@ class PembayaranService
                 'diverifikasi_oleh' => $petugas->id,
             ]);
 
-            $this->sinkronkanStatusTerverifikasi($payable);
+            $this->sinkronkanStatusTerverifikasi($terkunci);
+            $payable->setAttribute('status', $terkunci->status);
 
             return $pembayaran;
         });
@@ -86,6 +124,8 @@ class PembayaranService
     /**
      * Memverifikasi pembayaran masuk dan secara otomatis mengubah status
      * transaksi pembelian tiket (terverifikasi) atau penyewaan (terkonfirmasi) dalam DB transaction.
+     *
+     * @throws InvalidArgumentException
      */
     public function verifikasi(
         Pembayaran $pembayaran,
@@ -93,26 +133,46 @@ class PembayaranService
         ?string $catatan = null
     ): Pembayaran {
         return DB::transaction(function () use ($pembayaran, $petugas, $catatan) {
-            $pembayaran->update([
+            /** @var Pembayaran $terkunci */
+            $terkunci = Pembayaran::query()
+                ->lockForUpdate()
+                ->findOrFail($pembayaran->getKey());
+
+            if ($terkunci->status !== 'menunggu') {
+                throw new InvalidArgumentException(
+                    'Pembayaran ini sudah diproses sebelumnya (status: ' . $terkunci->status_label . ').'
+                );
+            }
+
+            $payable = $terkunci->payable;
+            if ($payable instanceof PembelianTiket || $payable instanceof Penyewaan) {
+                $payable = $payable->newQuery()->lockForUpdate()->find($payable->getKey());
+                if ($payable !== null && $payable->status === 'dibatalkan') {
+                    throw new InvalidArgumentException('Pembayaran tidak dapat diverifikasi karena transaksi terkait telah dibatalkan.');
+                }
+            }
+
+            $terkunci->update([
                 'status' => 'diverifikasi',
                 'catatan' => $catatan !== null && trim($catatan) !== ''
                     ? trim($catatan)
-                    : $pembayaran->catatan,
+                    : $terkunci->catatan,
                 'diverifikasi_oleh' => $petugas->id,
             ]);
 
-            $payable = $pembayaran->payable()->first();
             if ($payable instanceof PembelianTiket || $payable instanceof Penyewaan) {
                 $this->sinkronkanStatusTerverifikasi($payable);
             }
 
-            return $pembayaran->fresh(['payable', 'petugasVerifikasi']);
+            return $terkunci->fresh(['payable', 'petugasVerifikasi']);
         });
     }
 
     /**
      * Menolak pembayaran dengan catatan alasan penolakan dalam DB transaction.
      * Transaksi terkait tetap berstatus "menunggu" agar pengunjung dapat mengunggah ulang bukti.
+     *
+     * @throws InvalidArgumentException
      */
     public function tolak(
         Pembayaran $pembayaran,
@@ -120,29 +180,75 @@ class PembayaranService
         string $catatan
     ): Pembayaran {
         return DB::transaction(function () use ($pembayaran, $petugas, $catatan) {
-            $pembayaran->update([
+            /** @var Pembayaran $terkunci */
+            $terkunci = Pembayaran::query()
+                ->lockForUpdate()
+                ->findOrFail($pembayaran->getKey());
+
+            if ($terkunci->status !== 'menunggu') {
+                throw new InvalidArgumentException(
+                    'Pembayaran ini sudah diproses sebelumnya (status: ' . $terkunci->status_label . ').'
+                );
+            }
+
+            $terkunci->update([
                 'status' => 'ditolak',
                 'catatan' => trim($catatan),
                 'diverifikasi_oleh' => $petugas->id,
             ]);
 
-            return $pembayaran->fresh(['payable', 'petugasVerifikasi']);
+            return $terkunci->fresh(['payable', 'petugasVerifikasi']);
         });
     }
 
     /**
      * Menghapus catatan pembayaran beserta file bukti dari storage privat (khusus Admin).
+     * Pembayaran berstatus "diverifikasi" tidak boleh dihapus secara mandiri.
+     *
+     * @throws InvalidArgumentException
      */
     public function hapus(Pembayaran $pembayaran): void
     {
+        if ($pembayaran->status === 'diverifikasi') {
+            throw new InvalidArgumentException('Pembayaran yang sudah diverifikasi tidak dapat dihapus secara mandiri.');
+        }
+
         $pathBukti = $pembayaran->bukti_pembayaran;
 
         DB::transaction(function () use ($pembayaran) {
-            $pembayaran->delete();
+            Pembayaran::query()
+                ->lockForUpdate()
+                ->findOrFail($pembayaran->getKey())
+                ->delete();
         });
 
         if ($pathBukti && Storage::disk(self::STORAGE_DISK)->exists($pathBukti)) {
             Storage::disk(self::STORAGE_DISK)->delete($pathBukti);
+        }
+    }
+
+    /**
+     * Menghapus seluruh catatan pembayaran dan file bukti milik satu transaksi
+     * (dipanggil di dalam DB::transaction milik penghapusan transaksi induk).
+     */
+    public function hapusUntukTransaksi(PembelianTiket|Penyewaan $payable): void
+    {
+        $pembayarans = Pembayaran::queryUntukPayable($payable)
+            ->lockForUpdate()
+            ->get(['id', 'bukti_pembayaran']);
+
+        if ($pembayarans->isEmpty()) {
+            return;
+        }
+
+        Pembayaran::query()
+            ->whereIn('id', $pembayarans->pluck('id'))
+            ->delete();
+
+        foreach ($pembayarans as $item) {
+            if ($item->bukti_pembayaran) {
+                Storage::disk(self::STORAGE_DISK)->delete($item->bukti_pembayaran);
+            }
         }
     }
 

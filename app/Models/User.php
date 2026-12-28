@@ -2,14 +2,21 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
+
+    /**
+     * Batas maksimal transaksi berstatus "menunggu" (tiket + sewa) per pengunjung.
+     */
+    public const MAKS_BOOKING_MENUNGGU = 3;
 
     protected $table = 'user';
 
@@ -71,22 +78,40 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === Role::Admin->value;
     }
 
     public function isOwner(): bool
     {
-        return $this->role === 'owner';
+        return $this->role === Role::Owner->value;
     }
 
     public function isKasir(): bool
     {
-        return $this->role === 'kasir';
+        return $this->role === Role::Kasir->value;
     }
 
     public function isPengunjung(): bool
     {
-        return $this->role === 'pengunjung';
+        return $this->role === Role::Pengunjung->value;
+    }
+
+    /**
+     * Mengecek apakah user ini adalah satu-satunya akun admin yang tersisa.
+     */
+    public function isLastAdmin(): bool
+    {
+        return $this->isAdmin()
+            && static::query()->where('role', Role::Admin->value)->count() <= 1;
+    }
+
+    /**
+     * Menghitung total booking berstatus "menunggu" milik user (tiket + sewa).
+     */
+    public function jumlahBookingMenunggu(): int
+    {
+        return (int) $this->pembelianTikets()->where('status', 'menunggu')->count()
+            + (int) $this->penyewaans()->where('status', 'menunggu')->count();
     }
 
     // ==========================================

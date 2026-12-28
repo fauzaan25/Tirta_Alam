@@ -28,10 +28,10 @@ class FasilitasSewaController extends Controller
 
         // Pencarian berdasarkan nama atau kelengkapan fasilitas
         if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('fasilitas', 'like', "%{$search}%");
+            [$pattern, $escape] = self::polaLikeAman(trim($request->search));
+            $query->where(function ($q) use ($pattern, $escape) {
+                $q->whereRaw("nama LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhereRaw("fasilitas LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 

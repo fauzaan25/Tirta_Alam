@@ -21,64 +21,68 @@ class DatabaseSeeder extends Seeder
         // Password default semua akun: "password"
         // =====================================================================
 
-        // 1 Admin
-        User::updateOrCreate(
-            ['email' => 'admin@tirtaalam.com'],
-            [
-                'nama' => 'Administrator Tirta Alam',
-                'no_telepon' => '081234567890',
-                'password' => Hash::make('password'),
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        // Akun demo dengan kata sandi lemah hanya dibuat untuk lingkungan local/testing.
+        // Di production (APP_ENV=production), buat akun admin awal secara manual lewat Tinker/CLI.
+        if (app()->environment('local', 'testing')) {
+            // 1 Admin
+            User::updateOrCreate(
+                ['email' => 'admin@tirtaalam.com'],
+                [
+                    'nama' => 'Administrator Tirta Alam',
+                    'no_telepon' => '081234567890',
+                    'password' => Hash::make('password'),
+                    'role' => 'admin',
+                    'email_verified_at' => now(),
+                ]
+            );
 
-        // 1 Owner (Read-Only)
-        User::updateOrCreate(
-            ['email' => 'owner@tirtaalam.com'],
-            [
-                'nama' => 'Owner Tirta Alam',
-                'no_telepon' => '081234567891',
-                'password' => Hash::make('password'),
-                'role' => 'owner',
-                'email_verified_at' => now(),
-            ]
-        );
+            // 1 Owner (Read-Only)
+            User::updateOrCreate(
+                ['email' => 'owner@tirtaalam.com'],
+                [
+                    'nama' => 'Owner Tirta Alam',
+                    'no_telepon' => '081234567891',
+                    'password' => Hash::make('password'),
+                    'role' => 'owner',
+                    'email_verified_at' => now(),
+                ]
+            );
 
-        // 1 Kasir (Loket Fisik & Verifikasi Pembayaran)
-        User::updateOrCreate(
-            ['email' => 'kasir@tirtaalam.com'],
-            [
-                'nama' => 'Kasir Loket Utama',
-                'no_telepon' => '081234567892',
-                'password' => Hash::make('password'),
-                'role' => 'kasir',
-                'email_verified_at' => now(),
-            ]
-        );
+            // 1 Kasir (Loket Fisik & Verifikasi Pembayaran)
+            User::updateOrCreate(
+                ['email' => 'kasir@tirtaalam.com'],
+                [
+                    'nama' => 'Kasir Loket Utama',
+                    'no_telepon' => '081234567892',
+                    'password' => Hash::make('password'),
+                    'role' => 'kasir',
+                    'email_verified_at' => now(),
+                ]
+            );
 
-        // 2 Pengunjung
-        User::updateOrCreate(
-            ['email' => 'budi@gmail.com'],
-            [
-                'nama' => 'Budi Santoso',
-                'no_telepon' => '081298765431',
-                'password' => Hash::make('password'),
-                'role' => 'pengunjung',
-                'email_verified_at' => now(),
-            ]
-        );
+            // 2 Pengunjung
+            User::updateOrCreate(
+                ['email' => 'budi@gmail.com'],
+                [
+                    'nama' => 'Budi Santoso',
+                    'no_telepon' => '081298765431',
+                    'password' => Hash::make('password'),
+                    'role' => 'pengunjung',
+                    'email_verified_at' => now(),
+                ]
+            );
 
-        User::updateOrCreate(
-            ['email' => 'siti@gmail.com'],
-            [
-                'nama' => 'Siti Rahmawati',
-                'no_telepon' => '081298765432',
-                'password' => Hash::make('password'),
-                'role' => 'pengunjung',
-                'email_verified_at' => now(),
-            ]
-        );
+            User::updateOrCreate(
+                ['email' => 'siti@gmail.com'],
+                [
+                    'nama' => 'Siti Rahmawati',
+                    'no_telepon' => '081298765432',
+                    'password' => Hash::make('password'),
+                    'role' => 'pengunjung',
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
 
         // =====================================================================
         // 2. Master Tiket Masuk (3 Jenis Tiket)

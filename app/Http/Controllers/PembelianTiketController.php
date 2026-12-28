@@ -7,6 +7,8 @@ use App\Http\Requests\PembelianTiket\StorePembelianTiketOnlineRequest;
 use App\Http\Requests\PembelianTiket\UpdateStatusPembelianTiketRequest;
 use App\Models\PembelianTiket;
 use App\Models\Tiket;
+use App\Services\LaporanService;
+use App\Services\PembayaranService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,12 +21,11 @@ class PembelianTiketController extends Controller
     /**
      * Daftar opsi status pembelian tiket beserta label Bahasa Indonesia.
      */
-    private const STATUS_LIST = [
-        'menunggu' => 'Menunggu',
-        'terverifikasi' => 'Terverifikasi / Lunas',
-        'selesai' => 'Selesai / Terpakai',
-        'dibatalkan' => 'Dibatalkan',
-    ];
+    private const STATUS_LIST = PembelianTiket::STATUS_LABELS;
+
+    public function __construct(
+        private readonly PembayaranService $pembayaranService
+    ) {}
 
     // =========================================================================
     // BAGIAN 1: PENGUNJUNG (PEMBELIAN ONLINE, E-TIKET, & RIWAYAT)
@@ -68,7 +69,7 @@ class PembelianTiketController extends Controller
 
     /**
      * Memproses penyimpanan pembelian tiket online pengunjung.
-     * Menghasilkan kode tiket unik (TA-YYYYMMDD-XXXX) dengan status awal "menunggu".
+     * Tiket gratis (Rp0) langsung berstatus "terverifikasi"; tiket berbayar "menunggu".
      * Hak akses: Khusus Pengunjung.
      */
     public function storeOnline(StorePembelianTiketOnlineRequest $request): RedirectResponse
@@ -79,23 +80,35 @@ class PembelianTiketController extends Controller
         $tiket = Tiket::aktif()->findOrFail($validated['tiket_id']);
         $user = Auth::user();
 
+        if ($user->jumlahBookingMenunggu() >= $user::MAKS_BOOKING_MENUNGGU) {
+            return back()
+                ->withInput()
+                ->withErrors(['jumlah' => 'Batas maksimal ' . $user::MAKS_BOOKING_MENUNGGU . ' pesanan berstatus menunggu telah tercapai. Selesaikan atau batalkan pesanan sebelumnya terlebih dahulu.'])
+                ->with('error', 'Anda masih memiliki ' . $user::MAKS_BOOKING_MENUNGGU . ' pesanan (tiket/penyewaan) berstatus menunggu. Selesaikan pembayaran atau batalkan pesanan sebelumnya.');
+        }
+
         // Hitung total harga di sisi server agar aman dari manipulasi client
         $totalHarga = (float) $tiket->harga * (int) $validated['jumlah'];
+        $gratis = $totalHarga <= 0;
 
-        $pembelian = DB::transaction(function () use ($user, $tiket, $validated, $totalHarga) {
-            return PembelianTiket::create([
-                'kode_tiket' => PembelianTiket::generateKodeTiket(),
-                'user_id' => $user->id,
-                'nama_pembeli' => $user->nama,
-                'tiket_id' => $tiket->id,
-                'jumlah' => (int) $validated['jumlah'],
-                'total_harga' => $totalHarga,
-                'tanggal_kunjungan' => $validated['tanggal_kunjungan'],
-                'sumber' => 'online',
-                'status' => 'menunggu',
-                'dibuat_oleh' => $user->id,
-            ]);
-        });
+        $pembelian = PembelianTiket::buatDenganKodeUnik(fn () => DB::transaction(fn () => PembelianTiket::create([
+            'kode_tiket' => PembelianTiket::generateKodeTiket(),
+            'user_id' => $user->id,
+            'nama_pembeli' => $user->nama,
+            'tiket_id' => $tiket->id,
+            'jumlah' => (int) $validated['jumlah'],
+            'total_harga' => $totalHarga,
+            'tanggal_kunjungan' => $validated['tanggal_kunjungan'],
+            'sumber' => 'online',
+            'status' => $gratis ? 'terverifikasi' : 'menunggu',
+            'dibuat_oleh' => $user->id,
+        ])));
+
+        if ($gratis) {
+            return redirect()
+                ->route('pembelian-tiket.pengunjung.show', $pembelian)
+                ->with('success', 'Pemesanan tiket gratis berhasil dengan kode ' . $pembelian->kode_tiket . ' dan langsung terverifikasi (lunas).');
+        }
 
         return redirect()
             ->route('pembelian-tiket.pengunjung.show', $pembelian)
@@ -129,12 +142,12 @@ class PembelianTiketController extends Controller
 
         $query = PembelianTiket::with(['tiket', 'user', 'petugasKasir'])->latest();
 
-        // Pencarian berdasarkan kode tiket atau nama pembeli
+        // Pencarian berdasarkan kode tiket atau nama pembeli (escape wildcard LIKE)
         if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_tiket', 'like', "%{$search}%")
-                  ->orWhere('nama_pembeli', 'like', "%{$search}%");
+            [$pattern, $escape] = self::polaLikeAman(trim($request->search));
+            $query->where(function ($q) use ($pattern, $escape) {
+                $q->whereRaw("kode_tiket LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhereRaw("nama_pembeli LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -161,7 +174,7 @@ class PembelianTiketController extends Controller
         $ringkasan = [
             'total_transaksi' => (clone $query)->count(),
             'total_pengunjung' => (int) (clone $query)->where('status', '!=', 'dibatalkan')->sum('jumlah'),
-            'total_pendapatan' => (float) (clone $query)->whereIn('status', ['terverifikasi', 'selesai'])->sum('total_harga'),
+            'total_pendapatan' => (float) (clone $query)->whereIn('status', LaporanService::STATUS_TIKET_PENDAPATAN)->sum('total_harga'),
         ];
 
         $pembelians = $query->paginate(12)->withQueryString();
@@ -185,7 +198,8 @@ class PembelianTiketController extends Controller
 
     /**
      * Menyimpan transaksi pembelian tiket langsung di loket (walk-in).
-     * Sumber otomatis "loket", user_id null, status awal "terverifikasi" (dibayar langsung di loket).
+     * Transaksi dibuat berstatus "menunggu" lalu dicatat pembayaran tunainya secara
+     * atomik sehingga status menjadi "terverifikasi" dan punya baris pembayaran sah.
      * Hak akses: Khusus Admin dan Kasir.
      */
     public function storeLoket(StorePembelianTiketLoketRequest $request): RedirectResponse
@@ -194,11 +208,12 @@ class PembelianTiketController extends Controller
 
         $validated = $request->validated();
         $tiket = Tiket::aktif()->findOrFail($validated['tiket_id']);
+        $petugas = Auth::user();
 
         $totalHarga = (float) $tiket->harga * (int) $validated['jumlah'];
 
-        $pembelian = DB::transaction(function () use ($tiket, $validated, $totalHarga) {
-            return PembelianTiket::create([
+        $pembelian = PembelianTiket::buatDenganKodeUnik(fn () => DB::transaction(function () use ($tiket, $validated, $totalHarga, $petugas) {
+            $pembelian = PembelianTiket::create([
                 'kode_tiket' => PembelianTiket::generateKodeTiket(),
                 'user_id' => null, // Walk-in tanpa akun pengunjung
                 'nama_pembeli' => trim($validated['nama_pembeli']),
@@ -207,10 +222,18 @@ class PembelianTiketController extends Controller
                 'total_harga' => $totalHarga,
                 'tanggal_kunjungan' => $validated['tanggal_kunjungan'],
                 'sumber' => 'loket',
-                'status' => 'terverifikasi',
-                'dibuat_oleh' => Auth::id(),
+                'status' => 'menunggu',
+                'dibuat_oleh' => $petugas->id,
             ]);
-        });
+
+            $this->pembayaranService->catatPembayaranTunai(
+                $pembelian,
+                $petugas,
+                'Pembayaran tunai langsung di loket.'
+            );
+
+            return $pembelian;
+        }));
 
         return redirect()
             ->route('pembelian-tiket.show', $pembelian)
@@ -227,13 +250,14 @@ class PembelianTiketController extends Controller
         Gate::authorize('view', $pembelianTiket);
 
         $pembelianTiket->load(['tiket', 'user', 'petugasKasir']);
-        $statusList = self::STATUS_LIST;
+        $statusList = PembelianTiket::opsiStatusUntuk($pembelianTiket->status);
 
         return view('pembelian-tiket.show', compact('pembelianTiket', 'statusList'));
     }
 
     /**
-     * Memverifikasi atau memperbarui status pembelian tiket.
+     * Memperbarui status pembelian tiket sesuai peta transisi status yang diizinkan.
+     * Transisi ke "terverifikasi" hanya melalui PembayaranService (bukan manual).
      * Hak akses: Khusus Admin dan Kasir.
      */
     public function updateStatus(UpdateStatusPembelianTiketRequest $request, PembelianTiket $pembelianTiket): RedirectResponse
@@ -241,11 +265,40 @@ class PembelianTiketController extends Controller
         Gate::authorize('updateStatus', $pembelianTiket);
 
         $statusBaru = $request->validated()['status'];
-        $pembelianTiket->update(['status' => $statusBaru]);
+
+        $hasil = DB::transaction(function () use ($pembelianTiket, $statusBaru) {
+            /** @var PembelianTiket $terkunci */
+            $terkunci = PembelianTiket::query()
+                ->lockForUpdate()
+                ->findOrFail($pembelianTiket->getKey());
+
+            if (! PembelianTiket::transisiDiizinkan($terkunci->status, $statusBaru)) {
+                return [
+                    'ok' => false,
+                    'dari' => $terkunci->status_label,
+                ];
+            }
+
+            $terkunci->update(['status' => $statusBaru]);
+
+            return [
+                'ok' => true,
+                'status_label' => $terkunci->status_label,
+            ];
+        });
+
+        if (! $hasil['ok']) {
+            return redirect()
+                ->back()
+                ->withErrors(['status' => 'Transisi status dari "' . $hasil['dari'] . '" ke "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '" tidak diizinkan.'])
+                ->with('error', 'Perubahan status tidak diizinkan: status "' . $hasil['dari'] . '" tidak dapat diubah menjadi "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '". Verifikasi pembayaran dilakukan melalui menu Pembayaran.');
+        }
+
+        $pembelianTiket->status = $statusBaru;
 
         return redirect()
             ->back()
-            ->with('success', 'Status tiket ' . $pembelianTiket->kode_tiket . ' berhasil diubah menjadi "' . $pembelianTiket->status_label . '".');
+            ->with('success', 'Status tiket ' . $pembelianTiket->kode_tiket . ' berhasil diubah menjadi "' . $hasil['status_label'] . '".');
     }
 
     /**
@@ -262,7 +315,7 @@ class PembelianTiketController extends Controller
     }
 
     /**
-     * Menghapus data pembelian tiket dari database.
+     * Menghapus data pembelian tiket beserta catatan pembayaran dan file buktinya.
      * Hak akses: Khusus Admin.
      */
     public function destroy(PembelianTiket $pembelianTiket): RedirectResponse
@@ -270,10 +323,18 @@ class PembelianTiketController extends Controller
         Gate::authorize('delete', $pembelianTiket);
 
         $kode = $pembelianTiket->kode_tiket;
-        $pembelianTiket->delete();
+
+        DB::transaction(function () use ($pembelianTiket) {
+            $terkunci = PembelianTiket::query()
+                ->lockForUpdate()
+                ->findOrFail($pembelianTiket->getKey());
+
+            $this->pembayaranService->hapusUntukTransaksi($terkunci);
+            $terkunci->delete();
+        });
 
         return redirect()
             ->route('pembelian-tiket.index')
-            ->with('success', 'Data pembelian tiket ' . $kode . ' berhasil dihapus.');
+            ->with('success', 'Data pembelian tiket ' . $kode . ' beserta pembayaran terkait berhasil dihapus.');
     }
 }

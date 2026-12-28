@@ -85,8 +85,8 @@ class UserManagementTest extends TestCase
             'email' => 'petugas.baru@test.com',
             'no_telepon' => '081234567899',
             'role' => 'kasir',
-            'password' => 'secret123',
-            'password_confirmation' => 'secret123',
+            'password' => 'Secret123',
+            'password_confirmation' => 'Secret123',
         ]);
 
         $response->assertRedirect(route('users.index'));
@@ -98,7 +98,7 @@ class UserManagementTest extends TestCase
         ]);
 
         $createdUser = User::where('email', 'petugas.baru@test.com')->first();
-        $this->assertTrue(Hash::check('secret123', $createdUser->password));
+        $this->assertTrue(Hash::check('Secret123', $createdUser->password));
     }
 
     public function test_owner_cannot_access_create_user_route(): void
@@ -111,8 +111,8 @@ class UserManagementTest extends TestCase
             'email' => 'hacker@test.com',
             'no_telepon' => '081234567899',
             'role' => 'admin',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
         ]);
         $postResponse->assertStatus(403);
     }

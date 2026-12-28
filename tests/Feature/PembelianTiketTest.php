@@ -188,12 +188,19 @@ class PembelianTiketTest extends TestCase
         $filtered->assertSee('TA-20261120-0001');
         $filtered->assertDontSee('TA-20261120-0002');
 
-        // Kasir memverifikasi p1
+        // Kasir tidak dapat memverifikasi manual tanpa pembayaran (menunggu -> terverifikasi ditolak)
         $verify = $this->actingAs($this->kasir)->patch("/pembelian-tiket/{$p1->id}/status", [
             'status' => 'terverifikasi',
         ]);
-        $verify->assertSessionHas('success');
-        $this->assertEquals('terverifikasi', $p1->fresh()->status);
+        $verify->assertSessionHas('error');
+        $this->assertEquals('menunggu', $p1->fresh()->status);
+
+        // Kasir masih dapat membatalkan pesanan menunggu sesuai peta transisi
+        $cancel = $this->actingAs($this->kasir)->patch("/pembelian-tiket/{$p1->id}/status", [
+            'status' => 'dibatalkan',
+        ]);
+        $cancel->assertSessionHas('success');
+        $this->assertEquals('dibatalkan', $p1->fresh()->status);
 
         // Kasir tidak boleh menghapus
         $this->actingAs($this->kasir)->delete("/pembelian-tiket/{$p1->id}")->assertStatus(403);

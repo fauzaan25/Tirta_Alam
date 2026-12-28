@@ -168,7 +168,7 @@
                         </div>
                     @endif
 
-                    @if (Auth::user()->isAdmin())
+                    @if (Auth::user()->isAdmin() && $pembayaran->status !== 'diverifikasi')
                         <div class="bg-white rounded-2xl border border-red-200 shadow-sm p-5">
                             <h3 class="text-sm font-bold text-red-700 mb-1">Hapus Data Pembayaran</h3>
                             <p class="text-xs text-muted mb-3">Aksi khusus Admin untuk menghapus catatan pembayaran beserta file buktinya.</p>
@@ -179,6 +179,11 @@
                                     Hapus Pembayaran
                                 </button>
                             </form>
+                        </div>
+                    @elseif (Auth::user()->isAdmin())
+                        <div class="bg-canvas rounded-2xl border border-primary/20 p-5 text-xs text-primary-dark">
+                            <p class="font-bold mb-1">Pembayaran Terkunci</p>
+                            <p class="text-muted">Pembayaran berstatus diverifikasi tidak dapat dihapus secara mandiri. Data pembayaran hanya ikut terhapus bersama transaksi induk oleh Admin.</p>
                         </div>
                     @endif
                 @else

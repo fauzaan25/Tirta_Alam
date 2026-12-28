@@ -152,14 +152,9 @@
                             <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if ((Auth::user()->isAdmin() || Auth::user()->isKasir()) && $item->status === 'menunggu')
-                                        <form method="POST" action="{{ route('penyewaan.update-status', $item) }}" class="inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="terkonfirmasi">
-                                            <button type="submit" class="px-2 py-1.5 rounded-md bg-canvas text-primary hover:bg-canvas font-semibold transition text-xs">
-                                                Konfirmasi
-                                            </button>
-                                        </form>
+                                        <a href="{{ route('pembayaran.index', ['search' => $item->kode_sewa]) }}" class="px-2 py-1.5 rounded-md bg-canvas text-primary hover:bg-canvas font-semibold transition text-xs" title="Cek atau catat pembayaran untuk konfirmasi sewa">
+                                            Pembayaran
+                                        </a>
                                     @endif
 
                                     <a href="{{ route('penyewaan.show', $item) }}" class="px-2 py-1.5 rounded-md bg-canvas text-primary hover:bg-canvas font-medium transition text-xs">

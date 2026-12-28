@@ -23,7 +23,8 @@ class DashboardController extends Controller
             : (int) now()->year;
 
         $statistikBulanan = $this->laporanService->getStatistikBulanan($tahun);
+        $kpi = $this->laporanService->getKpiDashboard($request->user());
 
-        return view('dashboard', compact('statistikBulanan'));
+        return view('dashboard', compact('statistikBulanan', 'kpi'));
     }
 }

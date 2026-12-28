@@ -5,31 +5,31 @@ return [
     |--------------------------------------------------------------------------
     | Informasi Tujuan Pembayaran Resmi - Taman Wisata Tirta Alam
     |--------------------------------------------------------------------------
-    | Data di bawah ini merupakan placeholder untuk kebutuhan demo / skripsi
-    | dan dapat disesuaikan oleh pengelola kapan saja tanpa mengubah kode.
+    | Nomor rekening, nama pemilik rekening, dan NMID QRIS dibaca dari variabel
+    | environment (.env) agar nomor rekening asli tidak ditulis langsung di kode.
     */
 
     'rekening' => [
         [
-            'bank' => 'Bank BRI',
-            'nomor' => '0123-01-000456-50-8',
-            'atas_nama' => 'Taman Wisata Tirta Alam',
+            'bank' => env('PAYMENT_BRI_BANK_NAME', 'Bank BRI'),
+            'nomor' => env('PAYMENT_BRI_ACCOUNT', '0123-01-000456-50-8'),
+            'atas_nama' => env('PAYMENT_BRI_ACCOUNT_NAME', 'Taman Wisata Tirta Alam'),
         ],
         [
-            'bank' => 'Bank BCA',
-            'nomor' => '7890-123-456',
-            'atas_nama' => 'Taman Wisata Tirta Alam Subang',
+            'bank' => env('PAYMENT_BCA_BANK_NAME', 'Bank BCA'),
+            'nomor' => env('PAYMENT_BCA_ACCOUNT', '7890-123-456'),
+            'atas_nama' => env('PAYMENT_BCA_ACCOUNT_NAME', 'Taman Wisata Tirta Alam Subang'),
         ],
         [
-            'bank' => 'Bank Mandiri',
-            'nomor' => '132-00-0987654-3',
-            'atas_nama' => 'Taman Wisata Tirta Alam',
+            'bank' => env('PAYMENT_MANDIRI_BANK_NAME', 'Bank Mandiri'),
+            'nomor' => env('PAYMENT_MANDIRI_ACCOUNT', '132-00-0987654-3'),
+            'atas_nama' => env('PAYMENT_MANDIRI_ACCOUNT_NAME', 'Taman Wisata Tirta Alam'),
         ],
     ],
 
     'qris' => [
-        'nama_merchant' => 'Taman Wisata Tirta Alam - Sagalaherang',
-        'nmid' => 'ID10202600045678 (Placeholder)',
+        'nama_merchant' => env('PAYMENT_QRIS_MERCHANT_NAME', 'Taman Wisata Tirta Alam - Sagalaherang'),
+        'nmid' => env('PAYMENT_QRIS_NMID', 'ID10202600045678'),
         'catatan' => 'Pindai QRIS resmi Taman Wisata Tirta Alam menggunakan aplikasi mobile banking atau e-wallet (GoPay, OVO, DANA, ShopeePay, LinkAja), lalu unggah tangkapan layar bukti transaksi berhasil.',
     ],
 

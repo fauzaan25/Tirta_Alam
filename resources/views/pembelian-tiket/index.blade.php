@@ -149,16 +149,11 @@
                             </td>
                             <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <!-- Tombol Verifikasi Cepat (Kasir & Admin) untuk status menunggu -->
+                                    <!-- Akses cepat ke pembayaran untuk kasir/admin saat status masih menunggu -->
                                     @if ((Auth::user()->isAdmin() || Auth::user()->isKasir()) && $item->status === 'menunggu')
-                                        <form method="POST" action="{{ route('pembelian-tiket.update-status', $item) }}" class="inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="terverifikasi">
-                                            <button type="submit" class="px-2 py-1.5 rounded-md bg-canvas text-primary hover:bg-canvas font-semibold transition text-xs" title="Verifikasi tiket menjadi lunas">
-                                                Verifikasi
-                                            </button>
-                                        </form>
+                                        <a href="{{ route('pembayaran.index', ['search' => $item->kode_tiket]) }}" class="px-2 py-1.5 rounded-md bg-canvas text-primary hover:bg-canvas font-semibold transition text-xs" title="Cek atau catat pembayaran untuk verifikasi lunas">
+                                            Pembayaran
+                                        </a>
                                     @endif
 
                                     <!-- Detail (Admin, Kasir, Owner) -->

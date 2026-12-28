@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests\User;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -26,8 +29,8 @@ class StoreUserRequest extends FormRequest
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:user,email'],
             'no_telepon' => ['required', 'string', 'max:20'],
-            'role' => ['required', 'in:admin,owner,kasir,pengunjung'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', Rule::in(Role::values())],
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ];
     }
 
@@ -46,9 +49,8 @@ class StoreUserRequest extends FormRequest
             'role.required' => 'Peran (role) pengguna wajib dipilih.',
             'role.in' => 'Peran pengguna harus salah satu dari: admin, owner, kasir, atau pengunjung.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter, mengandung huruf besar dan angka.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ];
     }
 }
-

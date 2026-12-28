@@ -127,7 +127,7 @@
                             </td>
                             <td class="px-4 py-3.5">
                                 <span class="font-mono font-bold text-primary">{{ $item->kode_transaksi }}</span>
-                                <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold {{ $item->payable_type === \App\Models\PembelianTiket::class ? 'bg-canvas text-primary' : 'bg-canvas text-primary' }}">
+                                <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold {{ in_array($item->payable_type, ['tiket', \App\Models\PembelianTiket::class], true) ? 'bg-canvas text-primary' : 'bg-canvas text-primary' }}">
                                     {{ $item->jenis_transaksi }}
                                 </span>
                                 <p class="text-[11px] text-muted mt-0.5">{{ $item->nama_pelanggan }}</p>
@@ -161,7 +161,7 @@
                                         {{ (Auth::user()->isAdmin() || Auth::user()->isKasir()) && $item->status === 'menunggu' ? 'Periksa & Verifikasi' : 'Detail' }}
                                     </a>
 
-                                    @if (Auth::user()->isAdmin())
+                                    @if (Auth::user()->isAdmin() && $item->status !== 'diverifikasi')
                                         <form method="POST" action="{{ route('pembayaran.destroy', $item) }}" onsubmit="return confirm('Yakin ingin menghapus data pembayaran ini?');" class="inline">
                                             @csrf
                                             @method('DELETE')

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PembayaranController extends Controller
@@ -58,7 +59,7 @@ class PembayaranController extends Controller
         }
 
         // Cek apakah sudah ada bukti yang sedang menunggu verifikasi atau sudah diverifikasi
-        $sedangDiproses = $payable->pembayarans()
+        $sedangDiproses = Pembayaran::queryUntukPayable($payable)
             ->whereIn('status', ['menunggu', 'diverifikasi'])
             ->exists();
 
@@ -68,7 +69,7 @@ class PembayaranController extends Controller
         }
 
         // Ambil catatan penolakan terakhir jika ini merupakan unggah ulang
-        $pembayaranDitolak = $payable->pembayarans()
+        $pembayaranDitolak = Pembayaran::queryUntukPayable($payable)
             ->where('status', 'ditolak')
             ->latest()
             ->first();
@@ -100,19 +101,24 @@ class PembayaranController extends Controller
         }
 
         // Cegah duplikasi unggahan saat bukti sebelumnya masih menunggu/diverifikasi
-        if ($payable->pembayarans()->whereIn('status', ['menunggu', 'diverifikasi'])->exists()) {
+        if (Pembayaran::queryUntukPayable($payable)->whereIn('status', ['menunggu', 'diverifikasi'])->exists()) {
             return $this->redirectDetailPengunjung($jenis, $payable)
                 ->with('error', 'Bukti pembayaran sebelumnya masih dalam proses verifikasi.');
         }
 
         $validated = $request->validated();
 
-        $this->pembayaranService->buatPembayaranOnline(
-            $payable,
-            $validated['metode'],
-            $request->file('bukti_pembayaran'),
-            $validated['catatan'] ?? null
-        );
+        try {
+            $this->pembayaranService->buatPembayaranOnline(
+                $payable,
+                $validated['metode'],
+                $request->file('bukti_pembayaran'),
+                $validated['catatan'] ?? null
+            );
+        } catch (InvalidArgumentException $e) {
+            return $this->redirectDetailPengunjung($jenis, $payable)
+                ->with('error', $e->getMessage());
+        }
 
         return $this->redirectDetailPengunjung($jenis, $payable)
             ->with('success', 'Bukti pembayaran berhasil diunggah. Status pembayaran saat ini: Menunggu Verifikasi kasir.');
@@ -142,11 +148,11 @@ class PembayaranController extends Controller
             $query->where('metode', $request->metode);
         }
 
-        // Filter jenis transaksi (tiket / sewa)
+        // Filter jenis transaksi (tiket / sewa) - toleran terhadap alias morph maupun FQCN lama
         if ($request->jenis === 'tiket') {
-            $query->where('payable_type', PembelianTiket::class);
+            $query->whereIn('payable_type', ['tiket', PembelianTiket::class]);
         } elseif ($request->jenis === 'sewa') {
-            $query->where('payable_type', Penyewaan::class);
+            $query->whereIn('payable_type', ['sewa', Penyewaan::class]);
         }
 
         // Filter rentang tanggal bayar
@@ -158,18 +164,27 @@ class PembayaranController extends Controller
             $query->whereDate('tanggal_bayar', '<=', $request->tanggal_selesai);
         }
 
-        // Pencarian kode transaksi atau nama pelanggan di relasi polimorfik
+        // Pencarian kode transaksi atau nama pelanggan di relasi polimorfik (escape wildcard LIKE)
         if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('catatan', 'like', "%{$search}%")
-                  ->orWhereHasMorph('payable', [PembelianTiket::class], function ($sub) use ($search) {
-                      $sub->where('kode_tiket', 'like', "%{$search}%")
-                          ->orWhere('nama_pembeli', 'like', "%{$search}%");
+            [$pattern, $escape] = self::polaLikeAman(trim($request->search));
+            $tiketIds = PembelianTiket::query()
+                ->select('id')
+                ->whereRaw("kode_tiket LIKE ? ESCAPE '{$escape}'", [$pattern])
+                ->orWhereRaw("nama_pembeli LIKE ? ESCAPE '{$escape}'", [$pattern]);
+            $sewaIds = Penyewaan::query()
+                ->select('id')
+                ->whereRaw("kode_sewa LIKE ? ESCAPE '{$escape}'", [$pattern])
+                ->orWhereRaw("nama_penyewa LIKE ? ESCAPE '{$escape}'", [$pattern]);
+
+            $query->where(function ($q) use ($pattern, $escape, $tiketIds, $sewaIds) {
+                $q->whereRaw("catatan LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhere(function ($sub) use ($tiketIds) {
+                      $sub->whereIn('payable_type', ['tiket', PembelianTiket::class])
+                          ->whereIn('payable_id', $tiketIds);
                   })
-                  ->orWhereHasMorph('payable', [Penyewaan::class], function ($sub) use ($search) {
-                      $sub->where('kode_sewa', 'like', "%{$search}%")
-                          ->orWhere('nama_penyewa', 'like', "%{$search}%");
+                  ->orWhere(function ($sub) use ($sewaIds) {
+                      $sub->whereIn('payable_type', ['sewa', Penyewaan::class])
+                          ->whereIn('payable_id', $sewaIds);
                   });
             });
         }
@@ -233,17 +248,23 @@ class PembayaranController extends Controller
                 ->with('error', 'Transaksi yang dibatalkan tidak dapat dicatat pembayarannya.');
         }
 
-        if ($payable->pembayarans()->where('status', 'diverifikasi')->exists()) {
+        if (Pembayaran::queryUntukPayable($payable)->where('status', 'diverifikasi')->exists()) {
             return back()
                 ->withInput()
                 ->with('error', 'Transaksi tersebut sudah memiliki pembayaran yang diverifikasi.');
         }
 
-        $pembayaran = $this->pembayaranService->catatPembayaranTunai(
-            $payable,
-            Auth::user(),
-            $request->validated()['catatan'] ?? null
-        );
+        try {
+            $pembayaran = $this->pembayaranService->catatPembayaranTunai(
+                $payable,
+                Auth::user(),
+                $request->validated()['catatan'] ?? null
+            );
+        } catch (InvalidArgumentException $e) {
+            return back()
+                ->withInput()
+                ->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('pembayaran.show', $pembayaran)
@@ -284,11 +305,17 @@ class PembayaranController extends Controller
                 ->with('error', 'Pembayaran ini sudah diproses sebelumnya (status: ' . $pembayaran->status_label . ').');
         }
 
-        $this->pembayaranService->verifikasi(
-            $pembayaran,
-            Auth::user(),
-            $request->validated()['catatan'] ?? null
-        );
+        try {
+            $this->pembayaranService->verifikasi(
+                $pembayaran,
+                Auth::user(),
+                $request->validated()['catatan'] ?? null
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()
+                ->route('pembayaran.show', $pembayaran)
+                ->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('pembayaran.show', $pembayaran)
@@ -309,11 +336,17 @@ class PembayaranController extends Controller
                 ->with('error', 'Pembayaran ini sudah diproses sebelumnya (status: ' . $pembayaran->status_label . ').');
         }
 
-        $this->pembayaranService->tolak(
-            $pembayaran,
-            Auth::user(),
-            $request->validated()['catatan']
-        );
+        try {
+            $this->pembayaranService->tolak(
+                $pembayaran,
+                Auth::user(),
+                $request->validated()['catatan']
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()
+                ->route('pembayaran.show', $pembayaran)
+                ->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('pembayaran.show', $pembayaran)
@@ -340,12 +373,25 @@ class PembayaranController extends Controller
 
     /**
      * Menghapus catatan pembayaran dan file buktinya (khusus Admin).
+     * Pembayaran berstatus "diverifikasi" tidak boleh dihapus secara mandiri.
      */
     public function destroy(Pembayaran $pembayaran): RedirectResponse
     {
+        if ($pembayaran->status === 'diverifikasi') {
+            return redirect()
+                ->route('pembayaran.index')
+                ->with('error', 'Pembayaran yang sudah diverifikasi tidak dapat dihapus secara mandiri demi keutuhan pencatatan keuangan.');
+        }
+
         Gate::authorize('delete', $pembayaran);
 
-        $this->pembayaranService->hapus($pembayaran);
+        try {
+            $this->pembayaranService->hapus($pembayaran);
+        } catch (InvalidArgumentException $e) {
+            return redirect()
+                ->route('pembayaran.index')
+                ->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('pembayaran.index')

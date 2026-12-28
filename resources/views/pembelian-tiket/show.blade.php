@@ -95,7 +95,11 @@
                     <div class="bg-white rounded-2xl border border-muted/30 shadow-sm p-5">
                         <h3 class="text-sm font-bold text-primary-dark mb-1">Verifikasi &amp; Ubah Status</h3>
                         <p class="text-xs text-muted mb-4">Perbarui status transaksi tiket sesuai kondisi verifikasi atau kehadiran di loket.</p>
+                        @if ($pembelianTiket->status === 'menunggu')
+                            <p class="text-xs text-primary bg-canvas rounded-lg p-2.5 mb-3">Status <strong>Terverifikasi / Lunas</strong> hanya dapat diberikan melalui verifikasi pembayaran atau pencatatan pembayaran tunai.</p>
+                        @endif
 
+                        @if (count($statusList) > 1)
                         <form method="POST" action="{{ route('pembelian-tiket.update-status', $pembelianTiket) }}" x-data="{ submitting: false }" @submit="submitting = true" class="space-y-4">
                             @csrf
                             @method('PATCH')
@@ -116,6 +120,9 @@
                                 <span x-text="submitting ? 'Menyimpan...' : 'Simpan Status Baru'">Simpan Status Baru</span>
                             </button>
                         </form>
+                        @else
+                            <p class="text-xs text-muted bg-canvas rounded-lg p-3">Status transaksi sudah final (<strong>{{ $pembelianTiket->status_label }}</strong>) dan tidak dapat diubah lagi.</p>
+                        @endif
                     </div>
 
                     @if (Auth::user()->isAdmin())

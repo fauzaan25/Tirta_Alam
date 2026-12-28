@@ -7,6 +7,9 @@ use App\Http\Requests\Penyewaan\StorePenyewaanOnlineRequest;
 use App\Http\Requests\Penyewaan\UpdateStatusPenyewaanRequest;
 use App\Models\FasilitasSewa;
 use App\Models\Penyewaan;
+use App\Models\User;
+use App\Services\LaporanService;
+use App\Services\PembayaranService;
 use App\Services\PenyewaanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,15 +23,11 @@ class PenyewaanController extends Controller
     /**
      * Daftar opsi status penyewaan beserta label Bahasa Indonesia.
      */
-    private const STATUS_LIST = [
-        'menunggu' => 'Menunggu',
-        'terkonfirmasi' => 'Terkonfirmasi',
-        'selesai' => 'Selesai',
-        'dibatalkan' => 'Dibatalkan',
-    ];
+    private const STATUS_LIST = Penyewaan::STATUS_LABELS;
 
     public function __construct(
-        private readonly PenyewaanService $penyewaanService
+        private readonly PenyewaanService $penyewaanService,
+        private readonly PembayaranService $pembayaranService
     ) {}
 
     // =========================================================================
@@ -79,6 +78,7 @@ class PenyewaanController extends Controller
 
     /**
      * Menyimpan pengajuan penyewaan online pengunjung setelah validasi ketersediaan (cek bentrok).
+     * Kunci baris fasilitas di dalam transaksi untuk mencegah race condition (double booking).
      * Hak akses: Khusus Pengunjung.
      */
     public function storeOnline(StorePenyewaanOnlineRequest $request, FasilitasSewa $fasilitasSewa): RedirectResponse
@@ -92,8 +92,16 @@ class PenyewaanController extends Controller
         }
 
         $validated = $request->validated();
+        $user = Auth::user();
 
-        // Cek ketersediaan melalui layanan terpusat (tolak jika bentrok menunggu/terkonfirmasi)
+        if ($user->jumlahBookingMenunggu() >= User::MAKS_BOOKING_MENUNGGU) {
+            return back()
+                ->withInput()
+                ->withErrors(['tanggal_mulai' => 'Batas maksimal ' . User::MAKS_BOOKING_MENUNGGU . ' pesanan berstatus menunggu telah tercapai.'])
+                ->with('error', 'Anda masih memiliki ' . User::MAKS_BOOKING_MENUNGGU . ' pesanan (tiket/penyewaan) berstatus menunggu. Selesaikan pembayaran atau batalkan pesanan sebelumnya.');
+        }
+
+        // Cek bentrok awal untuk umpan balik cepat sebelum masuk transaksi terkunci
         if ($this->penyewaanService->isBentrok(
             $fasilitasSewa->id,
             $validated['tanggal_mulai'],
@@ -105,17 +113,34 @@ class PenyewaanController extends Controller
                 ->with('error', PenyewaanService::PESAN_BENTROK);
         }
 
-        $totalHarga = $this->penyewaanService->hitungTotalHarga(
-            $fasilitasSewa,
-            $validated['tanggal_mulai'],
-            $validated['tanggal_selesai']
-        );
+        $hasil = Penyewaan::buatDenganKodeUnik(fn () => DB::transaction(function () use ($fasilitasSewa, $validated, $user) {
+            /** @var FasilitasSewa $terkunci */
+            $terkunci = FasilitasSewa::query()
+                ->lockForUpdate()
+                ->findOrFail($fasilitasSewa->id);
 
-        $penyewaan = DB::transaction(function () use ($fasilitasSewa, $validated, $totalHarga) {
-            return Penyewaan::create([
+            if ($terkunci->status_ketersediaan !== 'tersedia') {
+                return ['gagal' => 'tidak_tersedia', 'nama_fasilitas' => $terkunci->nama];
+            }
+
+            if ($this->penyewaanService->isBentrok(
+                $terkunci->id,
+                $validated['tanggal_mulai'],
+                $validated['tanggal_selesai']
+            )) {
+                return ['gagal' => 'bentrok'];
+            }
+
+            $totalHarga = $this->penyewaanService->hitungTotalHarga(
+                $terkunci,
+                $validated['tanggal_mulai'],
+                $validated['tanggal_selesai']
+            );
+
+            $penyewaan = Penyewaan::create([
                 'kode_sewa' => Penyewaan::generateKodeSewa(),
-                'user_id' => Auth::id(),
-                'fasilitas_sewa_id' => $fasilitasSewa->id,
+                'user_id' => $user->id,
+                'fasilitas_sewa_id' => $terkunci->id,
                 'nama_penyewa' => trim($validated['nama_penyewa']),
                 'no_telepon' => trim($validated['no_telepon']),
                 'tanggal_mulai' => $validated['tanggal_mulai'],
@@ -123,9 +148,26 @@ class PenyewaanController extends Controller
                 'total_harga' => $totalHarga,
                 'sumber' => 'online',
                 'status' => 'menunggu',
-                'dibuat_oleh' => Auth::id(),
+                'dibuat_oleh' => $user->id,
             ]);
-        });
+
+            return ['penyewaan' => $penyewaan];
+        }));
+
+        if (($hasil['gagal'] ?? null) === 'tidak_tersedia') {
+            return redirect()
+                ->route('sewa.show', $fasilitasSewa)
+                ->with('error', 'Fasilitas "' . $hasil['nama_fasilitas'] . '" sedang tidak tersedia untuk disewa.');
+        }
+
+        if (($hasil['gagal'] ?? null) === 'bentrok') {
+            return back()
+                ->withInput()
+                ->withErrors(['tanggal_mulai' => PenyewaanService::PESAN_BENTROK])
+                ->with('error', PenyewaanService::PESAN_BENTROK);
+        }
+
+        $penyewaan = $hasil['penyewaan'];
 
         return redirect()
             ->route('penyewaan.pengunjung.show', $penyewaan)
@@ -160,11 +202,11 @@ class PenyewaanController extends Controller
         $query = Penyewaan::with(['fasilitasSewa', 'user', 'petugasKasir'])->latest();
 
         if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_sewa', 'like', "%{$search}%")
-                  ->orWhere('nama_penyewa', 'like', "%{$search}%")
-                  ->orWhere('no_telepon', 'like', "%{$search}%");
+            [$pattern, $escape] = self::polaLikeAman(trim($request->search));
+            $query->where(function ($q) use ($pattern, $escape) {
+                $q->whereRaw("kode_sewa LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhereRaw("nama_penyewa LIKE ? ESCAPE '{$escape}'", [$pattern])
+                  ->orWhereRaw("no_telepon LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -191,7 +233,7 @@ class PenyewaanController extends Controller
         $ringkasan = [
             'total_transaksi' => (clone $query)->count(),
             'penyewaan_aktif' => (clone $query)->whereIn('status', ['menunggu', 'terkonfirmasi'])->count(),
-            'total_pendapatan' => (float) (clone $query)->whereIn('status', ['terkonfirmasi', 'selesai'])->sum('total_harga'),
+            'total_pendapatan' => (float) (clone $query)->whereIn('status', LaporanService::STATUS_SEWA_PENDAPATAN)->sum('total_harga'),
         ];
 
         $penyewaans = $query->paginate(12)->withQueryString();
@@ -227,7 +269,8 @@ class PenyewaanController extends Controller
     }
 
     /**
-     * Menyimpan penyewaan langsung dari loket (walk-in) setelah mengecek ketersediaan tanggal.
+     * Menyimpan penyewaan langsung dari loket (walk-in) dan mencatat pembayaran tunainya
+     * secara atomik dalam satu transaksi database dengan row-lock pada fasilitas.
      * Hak akses: Khusus Admin dan Kasir.
      */
     public function storeLoket(StorePenyewaanLoketRequest $request): RedirectResponse
@@ -235,11 +278,10 @@ class PenyewaanController extends Controller
         Gate::authorize('createLoket', Penyewaan::class);
 
         $validated = $request->validated();
-        $fasilitas = FasilitasSewa::tersedia()->findOrFail($validated['fasilitas_sewa_id']);
+        $petugas = Auth::user();
 
-        // Cek bentrok lewat layanan terpusat
         if ($this->penyewaanService->isBentrok(
-            $fasilitas->id,
+            (int) $validated['fasilitas_sewa_id'],
             $validated['tanggal_mulai'],
             $validated['tanggal_selesai']
         )) {
@@ -249,27 +291,67 @@ class PenyewaanController extends Controller
                 ->with('error', PenyewaanService::PESAN_BENTROK);
         }
 
-        $totalHarga = $this->penyewaanService->hitungTotalHarga(
-            $fasilitas,
-            $validated['tanggal_mulai'],
-            $validated['tanggal_selesai']
-        );
+        $hasil = Penyewaan::buatDenganKodeUnik(fn () => DB::transaction(function () use ($validated, $petugas) {
+            /** @var FasilitasSewa $terkunci */
+            $terkunci = FasilitasSewa::query()
+                ->lockForUpdate()
+                ->findOrFail($validated['fasilitas_sewa_id']);
 
-        $penyewaan = DB::transaction(function () use ($fasilitas, $validated, $totalHarga) {
-            return Penyewaan::create([
+            if ($terkunci->status_ketersediaan !== 'tersedia') {
+                return ['gagal' => 'tidak_tersedia', 'nama_fasilitas' => $terkunci->nama, 'id_fasilitas' => $terkunci->id];
+            }
+
+            if ($this->penyewaanService->isBentrok(
+                $terkunci->id,
+                $validated['tanggal_mulai'],
+                $validated['tanggal_selesai']
+            )) {
+                return ['gagal' => 'bentrok'];
+            }
+
+            $totalHarga = $this->penyewaanService->hitungTotalHarga(
+                $terkunci,
+                $validated['tanggal_mulai'],
+                $validated['tanggal_selesai']
+            );
+
+            $penyewaan = Penyewaan::create([
                 'kode_sewa' => Penyewaan::generateKodeSewa(),
                 'user_id' => null, // Walk-in langsung di loket tanpa akun pengunjung
-                'fasilitas_sewa_id' => $fasilitas->id,
+                'fasilitas_sewa_id' => $terkunci->id,
                 'nama_penyewa' => trim($validated['nama_penyewa']),
                 'no_telepon' => trim($validated['no_telepon']),
                 'tanggal_mulai' => $validated['tanggal_mulai'],
                 'tanggal_selesai' => $validated['tanggal_selesai'],
                 'total_harga' => $totalHarga,
                 'sumber' => 'loket',
-                'status' => 'terkonfirmasi',
-                'dibuat_oleh' => Auth::id(),
+                'status' => 'menunggu',
+                'dibuat_oleh' => $petugas->id,
             ]);
-        });
+
+            $this->pembayaranService->catatPembayaranTunai(
+                $penyewaan,
+                $petugas,
+                'Pembayaran tunai sewa langsung di loket.'
+            );
+
+            return ['penyewaan' => $penyewaan];
+        }));
+
+        if (($hasil['gagal'] ?? null) === 'tidak_tersedia') {
+            return redirect()
+                ->route('sewa.show', $hasil['id_fasilitas'])
+                ->with('error', 'Fasilitas "' . $hasil['nama_fasilitas'] . '" sedang tidak tersedia untuk disewa.');
+        }
+
+        if (($hasil['gagal'] ?? null) === 'bentrok') {
+            return back()
+                ->withInput()
+                ->withErrors(['tanggal_mulai' => PenyewaanService::PESAN_BENTROK])
+                ->with('error', PenyewaanService::PESAN_BENTROK);
+        }
+
+        $penyewaan = $hasil['penyewaan'];
 
         return redirect()
             ->route('penyewaan.show', $penyewaan)
@@ -286,14 +368,14 @@ class PenyewaanController extends Controller
         Gate::authorize('view', $penyewaan);
 
         $penyewaan->load(['fasilitasSewa', 'user', 'petugasKasir']);
-        $statusList = self::STATUS_LIST;
+        $statusList = Penyewaan::opsiStatusUntuk($penyewaan->status);
 
         return view('penyewaan.show', compact('penyewaan', 'statusList'));
     }
 
     /**
-     * Mengubah status penyewaan (verifikasi/konfirmasi/selesai/dibatalkan).
-     * Jika status diubah kembali ke menunggu/terkonfirmasi, tetap dicek agar tidak bentrok.
+     * Mengubah status penyewaan sesuai peta transisi status yang diizinkan.
+     * Konfirmasi dari "menunggu" hanya melalui PembayaranService (bukan manual).
      * Hak akses: Khusus Admin dan Kasir.
      */
     public function updateStatus(UpdateStatusPenyewaanRequest $request, Penyewaan $penyewaan): RedirectResponse
@@ -302,31 +384,43 @@ class PenyewaanController extends Controller
 
         $statusBaru = $request->validated()['status'];
 
-        // Cegah konflik jadwal bila mengaktifkan kembali penyewaan yang sempat dibatalkan/selesai
-        if (in_array($statusBaru, ['menunggu', 'terkonfirmasi'], true)
-            && ! in_array($penyewaan->status, ['menunggu', 'terkonfirmasi'], true)
-        ) {
-            if ($this->penyewaanService->isBentrok(
-                $penyewaan->fasilitas_sewa_id,
-                $penyewaan->tanggal_mulai->toDateString(),
-                $penyewaan->tanggal_selesai->toDateString(),
-                $penyewaan->id
-            )) {
-                return redirect()
-                    ->back()
-                    ->with('error', 'Status tidak dapat diaktifkan kembali: ' . PenyewaanService::PESAN_BENTROK);
+        $hasil = DB::transaction(function () use ($penyewaan, $statusBaru) {
+            /** @var Penyewaan $terkunci */
+            $terkunci = Penyewaan::query()
+                ->lockForUpdate()
+                ->findOrFail($penyewaan->getKey());
+
+            if (! Penyewaan::transisiDiizinkan($terkunci->status, $statusBaru)) {
+                return [
+                    'ok' => false,
+                    'dari' => $terkunci->status_label,
+                ];
             }
+
+            $terkunci->update(['status' => $statusBaru]);
+
+            return [
+                'ok' => true,
+                'status_label' => $terkunci->status_label,
+            ];
+        });
+
+        if (! $hasil['ok']) {
+            return redirect()
+                ->back()
+                ->withErrors(['status' => 'Transisi status dari "' . $hasil['dari'] . '" ke "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '" tidak diizinkan.'])
+                ->with('error', 'Perubahan status tidak diizinkan: status "' . $hasil['dari'] . '" tidak dapat diubah menjadi "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '". Konfirmasi sewa dilakukan melalui menu Pembayaran.');
         }
 
-        $penyewaan->update(['status' => $statusBaru]);
+        $penyewaan->status = $statusBaru;
 
         return redirect()
             ->back()
-            ->with('success', 'Status penyewaan ' . $penyewaan->kode_sewa . ' berhasil diubah menjadi "' . $penyewaan->status_label . '".');
+            ->with('success', 'Status penyewaan ' . $penyewaan->kode_sewa . ' berhasil diubah menjadi "' . $hasil['status_label'] . '".');
     }
 
     /**
-     * Menghapus data penyewaan dari database.
+     * Menghapus data penyewaan beserta catatan pembayaran dan file buktinya.
      * Hak akses: Khusus Admin.
      */
     public function destroy(Penyewaan $penyewaan): RedirectResponse
@@ -334,10 +428,18 @@ class PenyewaanController extends Controller
         Gate::authorize('delete', $penyewaan);
 
         $kode = $penyewaan->kode_sewa;
-        $penyewaan->delete();
+
+        DB::transaction(function () use ($penyewaan) {
+            $terkunci = Penyewaan::query()
+                ->lockForUpdate()
+                ->findOrFail($penyewaan->getKey());
+
+            $this->pembayaranService->hapusUntukTransaksi($terkunci);
+            $terkunci->delete();
+        });
 
         return redirect()
             ->route('penyewaan.index')
-            ->with('success', 'Data penyewaan ' . $kode . ' berhasil dihapus.');
+            ->with('success', 'Data penyewaan ' . $kode . ' beserta pembayaran terkait berhasil dihapus.');
     }
 }
