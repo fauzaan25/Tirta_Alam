@@ -31,7 +31,7 @@ class FasilitasSewaController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("nama LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("fasilitas LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("fasilitas LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -89,7 +89,7 @@ class FasilitasSewaController extends Controller
 
         return redirect()
             ->route('fasilitas-sewa.index')
-            ->with('success', 'Data ' . ucfirst($data['jenis']) . ' "' . $data['nama'] . '" berhasil ditambahkan.');
+            ->with('success', 'Data '.ucfirst($data['jenis']).' "'.$data['nama'].'" berhasil ditambahkan.');
     }
 
     /**
@@ -115,7 +115,7 @@ class FasilitasSewaController extends Controller
 
         return redirect()
             ->route('fasilitas-sewa.index')
-            ->with('success', 'Data "' . $fasilitasSewa->nama . '" berhasil diperbarui.');
+            ->with('success', 'Data "'.$fasilitasSewa->nama.'" berhasil diperbarui.');
     }
 
     /**
@@ -133,7 +133,7 @@ class FasilitasSewaController extends Controller
         if ($fasilitasSewa->penyewaans()->exists()) {
             return redirect()
                 ->route('fasilitas-sewa.index')
-                ->with('error', 'Penghapusan ditolak: "' . $fasilitasSewa->nama . '" sudah memiliki riwayat penyewaan. Silakan ubah status ketersediaannya menjadi Tidak Tersedia.');
+                ->with('error', 'Penghapusan ditolak: "'.$fasilitasSewa->nama.'" sudah memiliki riwayat penyewaan. Silakan ubah status ketersediaannya menjadi Tidak Tersedia.');
         }
 
         Gate::authorize('delete', $fasilitasSewa);
@@ -143,6 +143,6 @@ class FasilitasSewaController extends Controller
 
         return redirect()
             ->route('fasilitas-sewa.index')
-            ->with('success', 'Data "' . $nama . '" berhasil dihapus.');
+            ->with('success', 'Data "'.$nama.'" berhasil dihapus.');
     }
 }

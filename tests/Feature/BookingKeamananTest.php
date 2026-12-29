@@ -17,6 +17,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -26,10 +27,15 @@ class BookingKeamananTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $kasir;
+
     private User $pengunjung;
+
     private Tiket $tiketBerbayar;
+
     private Tiket $tiketGratis;
+
     private FasilitasSewa $aula;
 
     protected function setUp(): void
@@ -430,7 +436,7 @@ class BookingKeamananTest extends TestCase
      */
     private function buatFormRequestTervalidasi(string $kelasRequest, User $user, array $data): StorePenyewaanOnlineRequest
     {
-        $request = $kelasRequest::create('/sewa/' . $this->aula->id, 'POST', $data);
+        $request = $kelasRequest::create('/sewa/'.$this->aula->id, 'POST', $data);
         $request->setContainer(app());
         $request->setUserResolver(fn () => $user);
         $request->validateResolved();
@@ -528,7 +534,7 @@ class BookingKeamananTest extends TestCase
 
     public function test_sensitive_post_routes_have_throttle_middleware_and_register_throttles_requests(): void
     {
-        $rute = \Illuminate\Support\Facades\Route::getRoutes();
+        $rute = Route::getRoutes();
 
         $ekspektasi = [
             ['POST', 'register', 'throttle:6,1'],

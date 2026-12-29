@@ -18,9 +18,13 @@ class LoketPembayaranTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $kasir;
+
     private User $pengunjung;
+
     private Tiket $tiketMaster;
+
     private FasilitasSewa $fasilitas;
 
     protected function setUp(): void
@@ -204,7 +208,7 @@ class LoketPembayaranTest extends TestCase
         $tiket = $this->buatTransaksiLamaTiket('menunggu');
 
         $this->actingAs($this->kasir)->post(route('pembayaran.tunai.store'), [
-            'payable_key' => 'tiket:' . $tiket->id,
+            'payable_key' => 'tiket:'.$tiket->id,
             'catatan' => 'Bayar tunai pertama',
         ]);
 
@@ -214,7 +218,7 @@ class LoketPembayaranTest extends TestCase
         // Percobaan kedua ditolak karena sudah ada pembayaran diverifikasi
         $response = $this->actingAs($this->kasir)->from(route('pembayaran.tunai.create'))->post(
             route('pembayaran.tunai.store'),
-            ['payable_key' => 'tiket:' . $tiket->id, 'catatan' => 'Bayar ulang']
+            ['payable_key' => 'tiket:'.$tiket->id, 'catatan' => 'Bayar ulang']
         );
 
         $response->assertSessionHas('error');

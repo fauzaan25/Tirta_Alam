@@ -31,7 +31,7 @@ class TiketController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("nama_tiket LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("keterangan LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("keterangan LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -73,7 +73,7 @@ class TiketController extends Controller
 
         return redirect()
             ->route('tikets.index')
-            ->with('success', 'Jenis tiket "' . $data['nama_tiket'] . '" berhasil ditambahkan.');
+            ->with('success', 'Jenis tiket "'.$data['nama_tiket'].'" berhasil ditambahkan.');
     }
 
     /**
@@ -102,7 +102,7 @@ class TiketController extends Controller
 
         return redirect()
             ->route('tikets.index')
-            ->with('success', 'Data tiket "' . $tiket->nama_tiket . '" berhasil diperbarui.');
+            ->with('success', 'Data tiket "'.$tiket->nama_tiket.'" berhasil diperbarui.');
     }
 
     /**
@@ -121,7 +121,7 @@ class TiketController extends Controller
 
         return redirect()
             ->route('tikets.index')
-            ->with('success', 'Tiket "' . $tiket->nama_tiket . '" berhasil ' . $statusTeks . '.');
+            ->with('success', 'Tiket "'.$tiket->nama_tiket.'" berhasil '.$statusTeks.'.');
     }
 
     /**
@@ -140,7 +140,7 @@ class TiketController extends Controller
         if ($tiket->pembelianTikets()->exists()) {
             return redirect()
                 ->route('tikets.index')
-                ->with('error', 'Penghapusan ditolak: Tiket "' . $tiket->nama_tiket . '" sudah pernah digunakan dalam transaksi pembelian. Silakan nonaktifkan tiket ini sebagai gantinya.');
+                ->with('error', 'Penghapusan ditolak: Tiket "'.$tiket->nama_tiket.'" sudah pernah digunakan dalam transaksi pembelian. Silakan nonaktifkan tiket ini sebagai gantinya.');
         }
 
         Gate::authorize('delete', $tiket);
@@ -150,6 +150,6 @@ class TiketController extends Controller
 
         return redirect()
             ->route('tikets.index')
-            ->with('success', 'Tiket "' . $nama . '" berhasil dihapus.');
+            ->with('success', 'Tiket "'.$nama.'" berhasil dihapus.');
     }
 }

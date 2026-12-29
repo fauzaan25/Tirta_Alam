@@ -50,6 +50,6 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         // Setelah registrasi, pengunjung otomatis diarahkan ke beranda pengunjung
-        return redirect('/')->with('success', 'Pendaftaran akun berhasil! Selamat datang di Taman Wisata Tirta Alam, ' . $user->nama . '.');
+        return redirect('/')->with('success', 'Pendaftaran akun berhasil! Selamat datang di Taman Wisata Tirta Alam, '.$user->nama.'.');
     }
 }

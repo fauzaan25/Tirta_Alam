@@ -31,8 +31,8 @@ class UserController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("nama LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("email LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("no_telepon LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("email LIKE ? ESCAPE '{$escape}'", [$pattern])
+                    ->orWhereRaw("no_telepon LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -145,7 +145,7 @@ class UserController extends Controller
 
         $user->refresh();
 
-        return redirect()->route('users.index')->with('success', 'Data pengguna "' . $user->nama . '" berhasil diperbarui.');
+        return redirect()->route('users.index')->with('success', 'Data pengguna "'.$user->nama.'" berhasil diperbarui.');
     }
 
     /**
@@ -169,6 +169,6 @@ class UserController extends Controller
         $nama = $user->nama;
         $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'Pengguna "' . $nama . '" berhasil dihapus.');
+        return redirect()->route('users.index')->with('success', 'Pengguna "'.$nama.'" berhasil dihapus.');
     }
 }

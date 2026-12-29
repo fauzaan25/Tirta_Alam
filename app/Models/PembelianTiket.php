@@ -68,16 +68,16 @@ class PembelianTiket extends Model
      */
     public static function generateKodeTiket(): string
     {
-        $prefix = 'TA-' . now()->format('Ymd') . '-';
+        $prefix = 'TA-'.now()->format('Ymd').'-';
 
-        $lastKode = static::where('kode_tiket', 'like', $prefix . '%')
+        $lastKode = static::where('kode_tiket', 'like', $prefix.'%')
             ->orderByDesc('kode_tiket')
             ->value('kode_tiket');
 
         $nextNumber = $lastKode ? ((int) substr($lastKode, -4)) + 1 : 1;
 
         do {
-            $kode = $prefix . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+            $kode = $prefix.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
             $nextNumber++;
         } while (static::where('kode_tiket', $kode)->exists());
 

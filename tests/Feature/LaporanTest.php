@@ -16,10 +16,15 @@ class LaporanTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $owner;
+
     protected User $kasir;
+
     protected User $pengunjung;
+
     protected Tiket $tiketReguler;
+
     protected Tiket $tiketRombongan;
 
     protected function setUp(): void

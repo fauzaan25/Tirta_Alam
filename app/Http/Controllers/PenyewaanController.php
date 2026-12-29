@@ -67,7 +67,7 @@ class PenyewaanController extends Controller
         if ($fasilitasSewa->status_ketersediaan !== 'tersedia') {
             return redirect()
                 ->route('sewa.show', $fasilitasSewa)
-                ->with('error', 'Fasilitas "' . $fasilitasSewa->nama . '" sedang tidak tersedia untuk disewa saat ini.');
+                ->with('error', 'Fasilitas "'.$fasilitasSewa->nama.'" sedang tidak tersedia untuk disewa saat ini.');
         }
 
         $jadwalTerisi = $this->penyewaanService->jadwalTerisi($fasilitasSewa->id);
@@ -88,7 +88,7 @@ class PenyewaanController extends Controller
         if ($fasilitasSewa->status_ketersediaan !== 'tersedia') {
             return redirect()
                 ->route('sewa.show', $fasilitasSewa)
-                ->with('error', 'Fasilitas "' . $fasilitasSewa->nama . '" sedang tidak tersedia untuk disewa.');
+                ->with('error', 'Fasilitas "'.$fasilitasSewa->nama.'" sedang tidak tersedia untuk disewa.');
         }
 
         $validated = $request->validated();
@@ -97,8 +97,8 @@ class PenyewaanController extends Controller
         if ($user->jumlahBookingMenunggu() >= User::MAKS_BOOKING_MENUNGGU) {
             return back()
                 ->withInput()
-                ->withErrors(['tanggal_mulai' => 'Batas maksimal ' . User::MAKS_BOOKING_MENUNGGU . ' pesanan berstatus menunggu telah tercapai.'])
-                ->with('error', 'Anda masih memiliki ' . User::MAKS_BOOKING_MENUNGGU . ' pesanan (tiket/penyewaan) berstatus menunggu. Selesaikan pembayaran atau batalkan pesanan sebelumnya.');
+                ->withErrors(['tanggal_mulai' => 'Batas maksimal '.User::MAKS_BOOKING_MENUNGGU.' pesanan berstatus menunggu telah tercapai.'])
+                ->with('error', 'Anda masih memiliki '.User::MAKS_BOOKING_MENUNGGU.' pesanan (tiket/penyewaan) berstatus menunggu. Selesaikan pembayaran atau batalkan pesanan sebelumnya.');
         }
 
         // Cek bentrok awal untuk umpan balik cepat sebelum masuk transaksi terkunci
@@ -157,7 +157,7 @@ class PenyewaanController extends Controller
         if (($hasil['gagal'] ?? null) === 'tidak_tersedia') {
             return redirect()
                 ->route('sewa.show', $fasilitasSewa)
-                ->with('error', 'Fasilitas "' . $hasil['nama_fasilitas'] . '" sedang tidak tersedia untuk disewa.');
+                ->with('error', 'Fasilitas "'.$hasil['nama_fasilitas'].'" sedang tidak tersedia untuk disewa.');
         }
 
         if (($hasil['gagal'] ?? null) === 'bentrok') {
@@ -171,7 +171,7 @@ class PenyewaanController extends Controller
 
         return redirect()
             ->route('penyewaan.pengunjung.show', $penyewaan)
-            ->with('success', 'Pengajuan sewa berhasil dibuat dengan kode ' . $penyewaan->kode_sewa . '. Status saat ini: Menunggu.');
+            ->with('success', 'Pengajuan sewa berhasil dibuat dengan kode '.$penyewaan->kode_sewa.'. Status saat ini: Menunggu.');
     }
 
     /**
@@ -205,8 +205,8 @@ class PenyewaanController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("kode_sewa LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("nama_penyewa LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("no_telepon LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("nama_penyewa LIKE ? ESCAPE '{$escape}'", [$pattern])
+                    ->orWhereRaw("no_telepon LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -341,7 +341,7 @@ class PenyewaanController extends Controller
         if (($hasil['gagal'] ?? null) === 'tidak_tersedia') {
             return redirect()
                 ->route('sewa.show', $hasil['id_fasilitas'])
-                ->with('error', 'Fasilitas "' . $hasil['nama_fasilitas'] . '" sedang tidak tersedia untuk disewa.');
+                ->with('error', 'Fasilitas "'.$hasil['nama_fasilitas'].'" sedang tidak tersedia untuk disewa.');
         }
 
         if (($hasil['gagal'] ?? null) === 'bentrok') {
@@ -355,7 +355,7 @@ class PenyewaanController extends Controller
 
         return redirect()
             ->route('penyewaan.show', $penyewaan)
-            ->with('success', 'Penyewaan loket berhasil dicatat dengan kode ' . $penyewaan->kode_sewa . '.');
+            ->with('success', 'Penyewaan loket berhasil dicatat dengan kode '.$penyewaan->kode_sewa.'.');
     }
 
     /**
@@ -408,15 +408,15 @@ class PenyewaanController extends Controller
         if (! $hasil['ok']) {
             return redirect()
                 ->back()
-                ->withErrors(['status' => 'Transisi status dari "' . $hasil['dari'] . '" ke "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '" tidak diizinkan.'])
-                ->with('error', 'Perubahan status tidak diizinkan: status "' . $hasil['dari'] . '" tidak dapat diubah menjadi "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '". Konfirmasi sewa dilakukan melalui menu Pembayaran.');
+                ->withErrors(['status' => 'Transisi status dari "'.$hasil['dari'].'" ke "'.(self::STATUS_LIST[$statusBaru] ?? $statusBaru).'" tidak diizinkan.'])
+                ->with('error', 'Perubahan status tidak diizinkan: status "'.$hasil['dari'].'" tidak dapat diubah menjadi "'.(self::STATUS_LIST[$statusBaru] ?? $statusBaru).'". Konfirmasi sewa dilakukan melalui menu Pembayaran.');
         }
 
         $penyewaan->status = $statusBaru;
 
         return redirect()
             ->back()
-            ->with('success', 'Status penyewaan ' . $penyewaan->kode_sewa . ' berhasil diubah menjadi "' . $hasil['status_label'] . '".');
+            ->with('success', 'Status penyewaan '.$penyewaan->kode_sewa.' berhasil diubah menjadi "'.$hasil['status_label'].'".');
     }
 
     /**
@@ -440,6 +440,6 @@ class PenyewaanController extends Controller
 
         return redirect()
             ->route('penyewaan.index')
-            ->with('success', 'Data penyewaan ' . $kode . ' beserta pembayaran terkait berhasil dihapus.');
+            ->with('success', 'Data penyewaan '.$kode.' beserta pembayaran terkait berhasil dihapus.');
     }
 }

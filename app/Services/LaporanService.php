@@ -319,7 +319,7 @@ class LaporanService
                 'tiket_aktif' => (int) Tiket::aktif()->count(),
                 'harga_tiket_minimum' => $hargaTiketMinimum,
                 'label_harga_tiket' => $hargaTiketMinimum !== null
-                    ? 'Rp' . number_format($hargaTiketMinimum, 0, ',', '.') . ' / orang (mulai dari)'
+                    ? 'Rp'.number_format($hargaTiketMinimum, 0, ',', '.').' / orang (mulai dari)'
                     : 'Belum ada tiket berbayar aktif',
                 'total_fasilitas_sewa' => (int) FasilitasSewa::count(),
                 'jumlah_aula' => $jumlahAula,
@@ -357,7 +357,7 @@ class LaporanService
             'role' => $user->isKasir() ? 'kasir' : 'lainnya',
             'harga_tiket_reguler' => $hargaTiketReguler,
             'label_harga_tiket_reguler' => $hargaTiketReguler !== null
-                ? 'Rp' . number_format($hargaTiketReguler, 0, ',', '.')
+                ? 'Rp'.number_format($hargaTiketReguler, 0, ',', '.')
                 : 'Belum diatur',
             'pembayaran_menunggu' => (int) Pembayaran::where('status', 'menunggu')->count(),
             'transaksi_loket_hari_ini' => (int) PembelianTiket::whereDate('created_at', today())

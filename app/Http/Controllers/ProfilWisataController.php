@@ -38,7 +38,7 @@ class ProfilWisataController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("judul LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("isi LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("isi LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -88,7 +88,7 @@ class ProfilWisataController extends Controller
 
         return redirect()
             ->route('profil-wisata.index')
-            ->with('success', 'Konten profil wisata "' . $data['judul'] . '" berhasil ditambahkan.');
+            ->with('success', 'Konten profil wisata "'.$data['judul'].'" berhasil ditambahkan.');
     }
 
     /**
@@ -138,7 +138,7 @@ class ProfilWisataController extends Controller
 
         return redirect()
             ->route('profil-wisata.index')
-            ->with('success', 'Konten profil wisata "' . $profilWisata->judul . '" berhasil diperbarui.');
+            ->with('success', 'Konten profil wisata "'.$profilWisata->judul.'" berhasil diperbarui.');
     }
 
     /**
@@ -159,6 +159,6 @@ class ProfilWisataController extends Controller
 
         return redirect()
             ->route('profil-wisata.index')
-            ->with('success', 'Konten profil wisata "' . $judul . '" berhasil dihapus.');
+            ->with('success', 'Konten profil wisata "'.$judul.'" berhasil dihapus.');
     }
 }

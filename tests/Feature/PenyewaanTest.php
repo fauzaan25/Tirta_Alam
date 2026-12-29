@@ -14,12 +14,19 @@ class PenyewaanTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $owner;
+
     protected User $kasir;
+
     protected User $pengunjung;
+
     protected User $pengunjungLain;
+
     protected FasilitasSewa $aula;
+
     protected FasilitasSewa $villa;
+
     protected FasilitasSewa $unitTutup;
 
     protected function setUp(): void

@@ -16,10 +16,15 @@ class StatusTransitionTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $kasir;
+
     private User $owner;
+
     private User $pengunjung;
+
     private Tiket $tiketMaster;
+
     private FasilitasSewa $fasilitas;
 
     protected function setUp(): void
@@ -255,7 +260,7 @@ class StatusTransitionTest extends TestCase
         $selesai = $this->buatTiket('selesai');
         $response = $this->actingAs($this->admin)->get(route('pembelian-tiket.show', $selesai));
         $this->assertSame(['selesai'], array_keys($response->viewData('statusList')));
-        $response->assertDontSee('action="' . route('pembelian-tiket.update-status', $selesai) . '"', false);
+        $response->assertDontSee('action="'.route('pembelian-tiket.update-status', $selesai).'"', false);
 
         $sewaTerkonfirmasi = $this->buatSewa('terkonfirmasi');
         $response = $this->actingAs($this->admin)->get(route('penyewaan.show', $sewaTerkonfirmasi));
@@ -264,7 +269,7 @@ class StatusTransitionTest extends TestCase
         $sewaBatal = $this->buatSewa('dibatalkan');
         $response = $this->actingAs($this->kasir)->get(route('penyewaan.show', $sewaBatal));
         $this->assertSame(['dibatalkan'], array_keys($response->viewData('statusList')));
-        $response->assertDontSee('action="' . route('penyewaan.update-status', $sewaBatal) . '"', false);
+        $response->assertDontSee('action="'.route('penyewaan.update-status', $sewaBatal).'"', false);
     }
 
     public function test_index_pages_do_not_render_inline_quick_verify_forms(): void
@@ -275,12 +280,12 @@ class StatusTransitionTest extends TestCase
         $this->actingAs($this->kasir)
             ->get(route('pembelian-tiket.index'))
             ->assertOk()
-            ->assertDontSee('action="' . route('pembelian-tiket.update-status', $tiket) . '"', false);
+            ->assertDontSee('action="'.route('pembelian-tiket.update-status', $tiket).'"', false);
 
         $this->actingAs($this->kasir)
             ->get(route('penyewaan.index'))
             ->assertOk()
-            ->assertDontSee('action="' . route('penyewaan.update-status', $sewa) . '"', false);
+            ->assertDontSee('action="'.route('penyewaan.update-status', $sewa).'"', false);
     }
 
     public function test_owner_and_pengunjung_cannot_update_status_and_invalid_enum_is_rejected(): void

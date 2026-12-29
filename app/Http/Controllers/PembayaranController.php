@@ -55,7 +55,7 @@ class PembayaranController extends Controller
         // Jika transaksi sudah tidak berstatus menunggu, kembalikan ke halaman detailnya
         if ($payable->status !== 'menunggu') {
             return $this->redirectDetailPengunjung($jenis, $payable)
-                ->with('error', 'Transaksi ini tidak lagi memerlukan pembayaran (status saat ini: ' . $payable->status_label . ').');
+                ->with('error', 'Transaksi ini tidak lagi memerlukan pembayaran (status saat ini: '.$payable->status_label.').');
         }
 
         // Cek apakah sudah ada bukti yang sedang menunggu verifikasi atau sudah diverifikasi
@@ -178,14 +178,14 @@ class PembayaranController extends Controller
 
             $query->where(function ($q) use ($pattern, $escape, $tiketIds, $sewaIds) {
                 $q->whereRaw("catatan LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhere(function ($sub) use ($tiketIds) {
-                      $sub->whereIn('payable_type', ['tiket', PembelianTiket::class])
-                          ->whereIn('payable_id', $tiketIds);
-                  })
-                  ->orWhere(function ($sub) use ($sewaIds) {
-                      $sub->whereIn('payable_type', ['sewa', Penyewaan::class])
-                          ->whereIn('payable_id', $sewaIds);
-                  });
+                    ->orWhere(function ($sub) use ($tiketIds) {
+                        $sub->whereIn('payable_type', ['tiket', PembelianTiket::class])
+                            ->whereIn('payable_id', $tiketIds);
+                    })
+                    ->orWhere(function ($sub) use ($sewaIds) {
+                        $sub->whereIn('payable_type', ['sewa', Penyewaan::class])
+                            ->whereIn('payable_id', $sewaIds);
+                    });
             });
         }
 
@@ -225,7 +225,7 @@ class PembayaranController extends Controller
 
         $selectedKey = null;
         if ($request->filled('jenis') && $request->filled('id')) {
-            $selectedKey = $request->jenis . ':' . (int) $request->id;
+            $selectedKey = $request->jenis.':'.(int) $request->id;
         }
 
         return view('pembayaran.create-tunai', compact('tiketBelumBayar', 'sewaBelumBayar', 'selectedKey'));
@@ -302,7 +302,7 @@ class PembayaranController extends Controller
         if ($pembayaran->status !== 'menunggu') {
             return redirect()
                 ->route('pembayaran.show', $pembayaran)
-                ->with('error', 'Pembayaran ini sudah diproses sebelumnya (status: ' . $pembayaran->status_label . ').');
+                ->with('error', 'Pembayaran ini sudah diproses sebelumnya (status: '.$pembayaran->status_label.').');
         }
 
         try {
@@ -333,7 +333,7 @@ class PembayaranController extends Controller
         if ($pembayaran->status !== 'menunggu') {
             return redirect()
                 ->route('pembayaran.show', $pembayaran)
-                ->with('error', 'Pembayaran ini sudah diproses sebelumnya (status: ' . $pembayaran->status_label . ').');
+                ->with('error', 'Pembayaran ini sudah diproses sebelumnya (status: '.$pembayaran->status_label.').');
         }
 
         try {

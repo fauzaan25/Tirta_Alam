@@ -35,4 +35,3 @@ class ProfilWisata extends Model
         return $query->where('kategori', $kategori);
     }
 }
-

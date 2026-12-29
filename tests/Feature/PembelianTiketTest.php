@@ -13,11 +13,17 @@ class PembelianTiketTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $owner;
+
     protected User $kasir;
+
     protected User $pengunjung;
+
     protected User $pengunjungLain;
+
     protected Tiket $tiketAktif;
+
     protected Tiket $tiketNonaktif;
 
     protected function setUp(): void

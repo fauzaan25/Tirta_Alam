@@ -79,7 +79,7 @@ class LaporanController extends Controller
         $judulLaporan = LaporanService::JENIS_LIST[$filters['jenis']] ?? 'Laporan';
         $tiketDipilih = $filters['tiket_id'] ? Tiket::find($filters['tiket_id']) : null;
 
-        $namaFile = 'laporan-' . str_replace('_', '-', $filters['jenis']) . '-' . now()->format('Ymd-His') . '.pdf';
+        $namaFile = 'laporan-'.str_replace('_', '-', $filters['jenis']).'-'.now()->format('Ymd-His').'.pdf';
 
         return Pdf::loadView('laporan.pdf', compact(
             'filters',
@@ -103,7 +103,7 @@ class LaporanController extends Controller
         $filters = $this->laporanService->normalisasiFilter($request->all());
         $ekspor = $this->laporanService->getDataUntukEkspor($filters);
 
-        $namaFile = 'laporan-' . str_replace('_', '-', $filters['jenis']) . '-' . now()->format('Ymd-His') . '.xlsx';
+        $namaFile = 'laporan-'.str_replace('_', '-', $filters['jenis']).'-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(
             new LaporanExport($ekspor['headings'], $ekspor['rows'], $ekspor['judul']),

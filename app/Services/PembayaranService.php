@@ -38,7 +38,7 @@ class PembayaranService
     ): Pembayaran {
         // Generate nama file acak agar tidak dapat ditebak dan menghindari bentrok nama file
         $ekstensi = strtolower($fileBukti->extension() ?: $fileBukti->getClientOriginalExtension());
-        $namaAcak = Str::uuid()->toString() . '.' . $ekstensi;
+        $namaAcak = Str::uuid()->toString().'.'.$ekstensi;
         $path = $fileBukti->storeAs(self::STORAGE_FOLDER, $namaAcak, self::STORAGE_DISK);
 
         try {
@@ -50,7 +50,7 @@ class PembayaranService
 
                 if ($terkunci->status !== 'menunggu') {
                     throw new InvalidArgumentException(
-                        'Transaksi ini tidak lagi berstatus menunggu pembayaran (status saat ini: ' . $terkunci->status_label . ').'
+                        'Transaksi ini tidak lagi berstatus menunggu pembayaran (status saat ini: '.$terkunci->status_label.').'
                     );
                 }
 
@@ -140,7 +140,7 @@ class PembayaranService
 
             if ($terkunci->status !== 'menunggu') {
                 throw new InvalidArgumentException(
-                    'Pembayaran ini sudah diproses sebelumnya (status: ' . $terkunci->status_label . ').'
+                    'Pembayaran ini sudah diproses sebelumnya (status: '.$terkunci->status_label.').'
                 );
             }
 
@@ -187,7 +187,7 @@ class PembayaranService
 
             if ($terkunci->status !== 'menunggu') {
                 throw new InvalidArgumentException(
-                    'Pembayaran ini sudah diproses sebelumnya (status: ' . $terkunci->status_label . ').'
+                    'Pembayaran ini sudah diproses sebelumnya (status: '.$terkunci->status_label.').'
                 );
             }
 

@@ -1,0 +1,353 @@
+<mxfile host="app.diagrams.net" modified="2026-12-28T13:15:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="seq-login-tirta-alam" name="Sequence Diagram Login">
+    <mxGraphModel dx="1420" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Background Panel -->
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="10" y="10" width="1380" height="1135" as="geometry" />
+        </mxCell>
+
+        <!-- Title Header -->
+        <mxCell id="title" value="Sequence Diagram Login" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#10054D;fontFamily=Segoe UI, Arial, sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="40" y="22" width="1320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Sistem Informasi Taman Wisata Tirta Alam — Arsitektur MVC Murni (Boundary → Control → Entity)" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#787A91;fontFamily=Segoe UI, Arial, sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="1320" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="title_line" value="" style="line;strokeWidth=2;html=1;strokeColor=#151F62;" vertex="1" parent="1">
+          <mxGeometry x="50" y="76" width="1300" height="4" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LIFELINE HEADERS ==================== -->
+
+        <!-- Actor: Pengguna -->
+        <mxCell id="actor_head" value="Pengguna&#xa;(Tamu / User)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EEEEEE;strokeColor=#10054D;strokeWidth=1.8;fontSize=12;fontStyle=1;fontColor=#10054D;" vertex="1" parent="1">
+          <mxGeometry x="96" y="96" width="28" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_actor" value="" style="endArrow=none;dashed=1;dashPattern=6 5;html=1;strokeColor=#787A91;strokeWidth=1.3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="182" as="sourcePoint" />
+            <mxPoint x="110" y="1055" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Boundary: auth/login -->
+        <mxCell id="b_login" value="«boundary»&#xa;auth/login" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#151F62;strokeColor=#10054D;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="240" y="108" width="160" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_login" value="" style="endArrow=none;dashed=1;dashPattern=6 5;html=1;strokeColor=#787A91;strokeWidth=1.3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="162" as="sourcePoint" />
+            <mxPoint x="320" y="1055" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Control: AuthenticatedSessionController -->
+        <mxCell id="c_auth" value="«control»&#xa;AuthenticatedSessionController" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#10054D;strokeColor=#10054D;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="500" y="108" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_ctrl" value="" style="endArrow=none;dashed=1;dashPattern=6 5;html=1;strokeColor=#787A91;strokeWidth=1.3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="162" as="sourcePoint" />
+            <mxPoint x="610" y="1055" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Entity: User -->
+        <mxCell id="e_user" value="«entity»&#xa;User (tabel: user)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#151F62;strokeWidth=1.6;fontColor=#10054D;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="815" y="108" width="150" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_user" value="" style="endArrow=none;dashed=1;dashPattern=6 5;html=1;strokeColor=#787A91;strokeWidth=1.3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="890" y="162" as="sourcePoint" />
+            <mxPoint x="890" y="1055" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Boundary: welcome -->
+        <mxCell id="b_welcome" value="«boundary»&#xa;welcome" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#151F62;strokeColor=#10054D;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="108" width="150" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_welcome" value="" style="endArrow=none;dashed=1;dashPattern=6 5;html=1;strokeColor=#787A91;strokeWidth=1.3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1105" y="162" as="sourcePoint" />
+            <mxPoint x="1105" y="1055" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Boundary: dashboard -->
+        <mxCell id="b_dashboard" value="«boundary»&#xa;dashboard" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#151F62;strokeColor=#10054D;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1205" y="108" width="150" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_dashboard" value="" style="endArrow=none;dashed=1;dashPattern=6 5;html=1;strokeColor=#787A91;strokeWidth=1.3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1280" y="162" as="sourcePoint" />
+            <mxPoint x="1280" y="1055" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== COMBINED FRAGMENTS (ALT) ==================== -->
+
+        <!-- Outer ALT: Validasi & Rate Limit -->
+        <mxCell id="alt_outer" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#10054D;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="55" y="485" width="1290" height="535" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_outer_tab" value="alt" style="shape=note;size=10;whiteSpace=wrap;html=1;fillColor=#10054D;strokeColor=#10054D;fontColor=#FFFFFF;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55" y="485" width="44" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_outer_g1" value="[validasi gagal / terlalu banyak percobaan (&gt; 5x)]" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontStyle=1;fontColor=#991B1B;fillColor=#FEF2F2;strokeColor=#FECACA;rounded=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="336" y="488" width="262" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_outer_div" value="" style="endArrow=none;dashed=1;dashPattern=6 4;html=1;strokeColor=#10054D;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="55" y="576" as="sourcePoint" />
+            <mxPoint x="1345" y="576" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_outer_g2" value="[validasi &amp; rate limit lolos]" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontStyle=1;fontColor=#151F62;fillColor=#EEEEEE;rounded=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="115" y="581" width="175" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- Inner ALT #1: Hasil Autentikasi -->
+        <mxCell id="alt_auth" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#151F62;strokeWidth=1.3;" vertex="1" parent="1">
+          <mxGeometry x="72" y="668" width="1256" height="338" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_auth_tab" value="alt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#151F62;strokeColor=#151F62;fontColor=#FFFFFF;fontSize=10.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="72" y="668" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_auth_g1" value="[kredensial salah]" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontStyle=1;fontColor=#991B1B;fillColor=#FEF2F2;rounded=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="120" y="670" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_auth_div" value="" style="endArrow=none;dashed=1;dashPattern=6 4;html=1;strokeColor=#151F62;strokeWidth=1.1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="72" y="750" as="sourcePoint" />
+            <mxPoint x="1328" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_auth_g2" value="[autentikasi berhasil]" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontStyle=1;fontColor=#10054D;fillColor=#EEEEEE;rounded=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="120" y="754" width="140" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- Inner ALT #2: Redirect Berdasarkan Role -->
+        <mxCell id="alt_role" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#787A91;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="88" y="814" width="1224" height="178" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_role_tab" value="alt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#787A91;strokeColor=#787A91;fontColor=#FFFFFF;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="88" y="814" width="36" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_role_g1" value="[role == 'pengunjung']" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fontStyle=1;fontColor=#151F62;fillColor=#EEEEEE;rounded=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="132" y="816" width="145" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_role_div" value="" style="endArrow=none;dashed=1;dashPattern=5 4;html=1;strokeColor=#787A91;strokeWidth=1.1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="88" y="902" as="sourcePoint" />
+            <mxPoint x="1312" y="902" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_role_g2" value="[role in ('admin', 'owner', 'kasir')]" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fontStyle=1;fontColor=#151F62;fillColor=#EEEEEE;rounded=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="132" y="906" width="210" height="17" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ACTIVATION BARS ==================== -->
+        <!-- auth/login activations -->
+        <mxCell id="act_login_1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#151F62;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="315" y="205" width="10" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="act_login_2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#151F62;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="315" y="362" width="10" height="378" as="geometry" />
+        </mxCell>
+
+        <!-- Controller activations -->
+        <mxCell id="act_ctrl_1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE1F5;strokeColor=#10054D;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="605" y="242" width="10" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="act_ctrl_2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE1F5;strokeColor=#10054D;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="605" y="399" width="10" height="545" as="geometry" />
+        </mxCell>
+
+        <!-- User Entity activation -->
+        <mxCell id="act_user_1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#151F62;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="885" y="610" width="10" height="38" as="geometry" />
+        </mxCell>
+
+        <!-- welcome activation -->
+        <mxCell id="act_welcome_1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#151F62;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="848" width="10" height="38" as="geometry" />
+        </mxCell>
+
+        <!-- dashboard activation -->
+        <mxCell id="act_dash_1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#151F62;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="1275" y="938" width="10" height="38" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== MESSAGES ==================== -->
+
+        <!-- 1: Pengguna -> auth/login -->
+        <mxCell id="m1" value="1: akses halaman /login" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=11;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="205" as="sourcePoint" />
+            <mxPoint x="315" y="205" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2: auth/login -> Controller -->
+        <mxCell id="m2" value="2: GET /login → create()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=11;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="325" y="242" as="sourcePoint" />
+            <mxPoint x="605" y="242" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 3: Controller --> auth/login -->
+        <mxCell id="m3" value="3: return view('auth.login')" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#787A91;strokeWidth=1.3;fontSize=11;fontColor=#151F62;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="280" as="sourcePoint" />
+            <mxPoint x="325" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 4: auth/login --> Pengguna -->
+        <mxCell id="m4" value="4: tampilkan form login" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#787A91;strokeWidth=1.3;fontSize=11;fontColor=#151F62;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="317" as="sourcePoint" />
+            <mxPoint x="110" y="317" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 5: Pengguna -> auth/login -->
+        <mxCell id="m5" value="5: isi email, password, [remember] &amp; klik Masuk" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=11;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="362" as="sourcePoint" />
+            <mxPoint x="315" y="362" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 6: auth/login -> Controller -->
+        <mxCell id="m6" value="6: POST /login → store(LoginRequest)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=11;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="325" y="399" as="sourcePoint" />
+            <mxPoint x="605" y="399" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 7: Self-call on Controller (validasi + rate limit) -->
+        <mxCell id="m7" value="7: rules() &amp; ensureIsNotRateLimited() (maks. 5x)" style="html=1;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.3;fontSize=10.5;fontColor=#10054D;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;rounded=0;align=left;" edge="1" parent="1">
+          <mxGeometry x="0.1" y="10" relative="1" as="geometry">
+            <mxPoint x="615" y="425" as="sourcePoint" />
+            <mxPoint x="615" y="458" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="665" y="425" />
+              <mxPoint x="665" y="458" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 8a: Controller --> auth/login (throttle / invalid) -->
+        <mxCell id="m8a" value="8a: ValidationException (auth.throttle / invalid)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#991B1B;strokeWidth=1.3;fontSize=10.5;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="524" as="sourcePoint" />
+            <mxPoint x="325" y="524" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 9a: auth/login --> Pengguna -->
+        <mxCell id="m9a" value="9a: tampilkan pesan error" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#991B1B;strokeWidth=1.3;fontSize=10.5;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="556" as="sourcePoint" />
+            <mxPoint x="110" y="556" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 8: Controller -> User -->
+        <mxCell id="m8" value="8: Auth::attempt(email, password, remember)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=10.5;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="615" y="612" as="sourcePoint" />
+            <mxPoint x="885" y="612" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 9: User --> Controller -->
+        <mxCell id="m9" value="9: return bool &amp; data User (nama, role)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#787A91;strokeWidth=1.3;fontSize=10.5;fontColor=#151F62;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="885" y="646" as="sourcePoint" />
+            <mxPoint x="615" y="646" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 10a: Controller --> auth/login (kredensial salah) -->
+        <mxCell id="m10a" value="10a: RateLimiter::hit() &amp; throw auth.failed" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#991B1B;strokeWidth=1.3;fontSize=10.5;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="704" as="sourcePoint" />
+            <mxPoint x="325" y="704" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 11a_err: auth/login --> Pengguna -->
+        <mxCell id="m11a_err" value="11a: tampilkan error email/password" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#991B1B;strokeWidth=1.3;fontSize=10.5;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="736" as="sourcePoint" />
+            <mxPoint x="110" y="736" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 10: Self-call on Controller (clear rate limit + regenerate session) -->
+        <mxCell id="m10" value="10: RateLimiter::clear() &amp; session()-&gt;regenerate()" style="html=1;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.3;fontSize=10.5;fontColor=#10054D;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;rounded=0;align=left;" edge="1" parent="1">
+          <mxGeometry x="0.1" y="10" relative="1" as="geometry">
+            <mxPoint x="615" y="768" as="sourcePoint" />
+            <mxPoint x="615" y="798" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="665" y="768" />
+              <mxPoint x="665" y="798" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 11a: Controller -> welcome -->
+        <mxCell id="m11a" value="11a: redirect()-&gt;intended('/') + flash success" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=10.5;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="615" y="848" as="sourcePoint" />
+            <mxPoint x="1100" y="848" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 12a: welcome --> Pengguna -->
+        <mxCell id="m12a" value="12a: tampilkan halaman beranda pengunjung" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#787A91;strokeWidth=1.3;fontSize=10.5;fontColor=#151F62;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry x="-0.29" relative="1" as="geometry">
+            <mxPoint x="1100" y="884" as="sourcePoint" />
+            <mxPoint x="110" y="884" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 11b: Controller -> dashboard -->
+        <mxCell id="m11b" value="11b: redirect()-&gt;intended('/dashboard')" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#10054D;strokeWidth=1.4;fontSize=10.5;fontColor=#10054D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="615" y="938" as="sourcePoint" />
+            <mxPoint x="1275" y="938" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 12b: dashboard --> Pengguna -->
+        <mxCell id="m12b" value="12b: tampilkan dashboard operasional" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;dashPattern=5 4;strokeColor=#787A91;strokeWidth=1.3;fontSize=10.5;fontColor=#151F62;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry x="-0.09" relative="1" as="geometry">
+            <mxPoint x="1275" y="974" as="sourcePoint" />
+            <mxPoint x="110" y="974" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== FOOTER LEGEND ==================== -->
+        <mxCell id="legend_bg" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="55" y="1072" width="1290" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_txt" value="Keterangan:   «boundary» = View (.blade.php)    |    «control» = Controller (AuthenticatedSessionController)    |    «entity» = Model (User / tabel user)    |    Panah penuh = Request / Call    |    Panah putus-putus = Response / Return    |    alt = Percabangan kondisi" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#334155;fontFamily=Segoe UI, Arial, sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="65" y="1078" width="1270" height="36" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

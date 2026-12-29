@@ -4,6 +4,7 @@ namespace App\Http\Requests\User;
 
 use App\Enums\Role;
 use App\Models\User;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -16,13 +17,14 @@ class UpdateUserRequest extends FormRequest
     public function authorize(): bool
     {
         $targetUser = $this->route('user');
+
         return $this->user() && $this->user()->can('update', $targetUser);
     }
 
     /**
      * Aturan validasi pembaruan data pengguna.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {

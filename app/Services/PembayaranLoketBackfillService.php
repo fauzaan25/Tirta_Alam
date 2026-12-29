@@ -68,13 +68,13 @@ class PembayaranLoketBackfillService
             ->whereNotExists(function ($q) use ($tabel, $alias, $fqcn) {
                 $q->select(DB::raw(1))
                     ->from('pembayaran')
-                    ->whereColumn('pembayaran.payable_id', $tabel . '.id')
+                    ->whereColumn('pembayaran.payable_id', $tabel.'.id')
                     ->whereIn('pembayaran.payable_type', [$alias, $fqcn])
                     ->where('pembayaran.status', 'diverifikasi');
             })
             ->select(['id', 'total_harga', 'created_at', 'updated_at', 'dibuat_oleh'])
-            ->chunkById($ukuranChunk, function ($rows) use (&$jumlah, $tabel, $alias, $fqcn, $catatanBackfill) {
-                $jumlah += DB::transaction(function () use ($rows, $tabel, $alias, $fqcn, $catatanBackfill) {
+            ->chunkById($ukuranChunk, function ($rows) use (&$jumlah, $alias, $fqcn, $catatanBackfill) {
+                $jumlah += DB::transaction(function () use ($rows, $alias, $fqcn, $catatanBackfill) {
                     $dibuat = 0;
 
                     foreach ($rows as $row) {

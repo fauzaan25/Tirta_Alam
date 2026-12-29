@@ -85,7 +85,7 @@ class Pembayaran extends Model
             return $this->payable->kode_sewa;
         }
 
-        return '#' . $this->payable_id;
+        return '#'.$this->payable_id;
     }
 
     /**

@@ -52,4 +52,3 @@ class FasilitasSewa extends Model
         return $this->hasMany(Penyewaan::class, 'fasilitas_sewa_id');
     }
 }
-

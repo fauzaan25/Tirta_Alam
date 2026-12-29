@@ -1,6 +1,6 @@
 # Robustness Diagram — Sistem Informasi Taman Wisata Tirta Alam
 
-Dokumen ini berisi rancangan **Robustness Diagram (Standar UML / ICONIX)** yang dipindai langsung dari struktur MVC proyek Laravel (`resources/views/`, `app/Http/Controllers/`, `app/Models/`, `routes/web.php`, `routes/auth.php`) dan disinkronkan 100% dengan [CLASS_DIAGRAM.md](CLASS_DIAGRAM.md).
+Dokumen ini berisi rancangan **Robustness Diagram (Standar UML / ICONIX)** yang dipindai langsung dari struktur kode Laravel (`resources/views/`, `app/Http/Controllers/`, `app/Models/`, `app/Services/`, `app/Exports/`, `app/Console/Commands/`, `routes/web.php`, `routes/auth.php`, `routes/console.php`) dan disinkronkan dengan [CLASS_DIAGRAM.md](CLASS_DIAGRAM.md).
 
 ---
 
@@ -8,9 +8,9 @@ Dokumen ini berisi rancangan **Robustness Diagram (Standar UML / ICONIX)** yang 
 
 | Elemen | Stereotype | Sumber di Proyek | Aturan Koneksi Valid |
 | :--- | :--- | :--- | :--- |
-| **Actor** | `Actor` | Role sistem: `Tamu`, `Pengunjung`, `Kasir`, `Owner`, `Admin` | **Hanya** terhubung ke `Boundary` |
+| **Actor** | `Actor` | Role sistem: `Tamu`, `Pengunjung`, `Kasir`, `Owner`, `Admin` (dan Scheduler untuk command terjadwal) | **Hanya** terhubung ke `Boundary` |
 | **Boundary** | `«boundary»` | 48 file View `.blade.php` *(tanpa `layouts/`, `components/`, `partials/`)* | **Hanya** terhubung ke `Actor` dan `Control` |
-| **Control** | `«control»` | 20 Controller (`Controller::method()`) *(tanpa `app/Services/` & `app/Exports/`)* | Terhubung ke `Boundary`, `Entity`, dan sesama `Control` |
+| **Control** | `«control»` | 20 Controller (`Controller::method()`), 4 Service (`LaporanService`, `PembayaranService`, `PenyewaanService`, `PembayaranLoketBackfillService`), 1 Export (`LaporanExport`), 2 Command Artisan (`booking:kedaluwarsa`, `pembayaran:backfill-loket`) | Terhubung ke `Boundary`, `Entity`, dan sesama `Control` |
 | **Entity** | `«entity»` | 7 Model (`User`, `ProfilWisata`, `Tiket`, `FasilitasSewa`, `PembelianTiket`, `Penyewaan`, `Pembayaran`) | **Hanya** terhubung ke `Control` |
 
 ---
@@ -71,10 +71,10 @@ Dokumen ini berisi rancangan **Robustness Diagram (Standar UML / ICONIX)** yang 
 | **10.5** | Pembayaran — Tolak Pembayaran | Admin, Kasir | `pembayaran/show` | `PembayaranController::tolak()` | `Pembayaran` |
 | **10.6** | Pembayaran — Lihat/Unduh Bukti Privat | Admin, Owner, Kasir, Pengunjung | `pembayaran/show`, `pengunjung/tiket/show`, `pengunjung/sewa/show` | `PembayaranController::bukti()` | `Pembayaran` |
 | **10.7** | Pembayaran — Hapus Pembayaran | Admin | `pembayaran/index` | `PembayaranController::destroy()` | `Pembayaran`, `PembelianTiket`, `Penyewaan` |
-| **11.1** | Laporan — Lihat & Filter Laporan | Admin, Owner, Kasir | `laporan/index` | `LaporanController::index()` | `Tiket`, `PembelianTiket`, `Penyewaan`, `Pembayaran` |
-| **11.2** | Laporan — Pratinjau Cetak Laporan | Admin, Kasir | `laporan/index`, `laporan/cetak` | `LaporanController::cetak()` | `Tiket`, `PembelianTiket`, `Penyewaan`, `Pembayaran` |
-| **11.3** | Laporan — Ekspor Laporan PDF | Admin, Kasir | `laporan/index`, `laporan/pdf` | `LaporanController::exportPdf()` | `Tiket`, `PembelianTiket`, `Penyewaan`, `Pembayaran` |
-| **11.4** | Laporan — Ekspor Laporan Excel | Admin, Kasir | `laporan/index` | `LaporanController::exportExcel()` | `PembelianTiket`, `Penyewaan`, `Pembayaran` |
+| **11.1** | Laporan — Lihat & Filter Laporan | Admin, Owner, Kasir | `laporan/index` | `LaporanController::index()`, `LaporanService::normalisasiFilter()/getRingkasan()/getDataLaporan()` | `Tiket`, `PembelianTiket`, `Penyewaan`, `Pembayaran` |
+| **11.2** | Laporan — Pratinjau Cetak Laporan | Admin, Kasir | `laporan/index`, `laporan/cetak` | `LaporanController::cetak()`, `LaporanService::getRingkasan()/getDataLaporan()` | `Tiket`, `PembelianTiket`, `Penyewaan`, `Pembayaran` |
+| **11.3** | Laporan — Ekspor Laporan PDF | Admin, Kasir | `laporan/index`, `laporan/pdf` | `LaporanController::exportPdf()`, `LaporanService::getDataUntukEkspor()` | `Tiket`, `PembelianTiket`, `Penyewaan`, `Pembayaran` |
+| **11.4** | Laporan — Ekspor Laporan Excel | Admin, Kasir | `laporan/index` | `LaporanController::exportExcel()`, `LaporanService::getDataUntukEkspor()`, `LaporanExport` | `PembelianTiket`, `Penyewaan`, `Pembayaran` |
 
 ---
 
@@ -169,13 +169,15 @@ flowchart LR
     B1["«boundary»\npublic/sewa/index"]
     B2["«boundary»\npublic/sewa/show"]
     C1(("«control»\nPublicController::sewaShow()"))
+    C2(("«control»\nPenyewaanService::jadwalTerisi()/daftarTanggalTerisi()"))
     E1[("«entity»\nFasilitasSewa")]
     E2[("«entity»\nPenyewaan")]
 
     A --> B1
     B1 --> C1
     C1 --> E1
-    C1 --> E2
+    C1 --> C2
+    C2 --> E2
     C1 --> B2
 ```
 
@@ -345,6 +347,7 @@ flowchart LR
     B1["«boundary»\ndashboard"]
     B2["«boundary»\nerrors/403"]
     C1(("«control»\nDashboardController::index()"))
+    C2(("«control»\nLaporanService::getKpiDashboard()/getStatistikBulanan()"))
     E1[("«entity»\nUser")]
     E2[("«entity»\nProfilWisata")]
     E3[("«entity»\nTiket")]
@@ -355,14 +358,15 @@ flowchart LR
 
     A --> B1
     B1 --> C1
-    C1 --> E1
-    C1 --> E2
-    C1 --> E3
-    C1 --> E4
-    C1 --> E5
-    C1 --> E6
-    C1 --> E7
-    C1 -->|"Role valid"| B1
+    C1 --> C2
+    C2 --> E1
+    C2 --> E2
+    C2 --> E3
+    C2 --> E4
+    C2 --> E5
+    C2 --> E6
+    C2 --> E7
+    C1 -->|"KPI + grafik siap pakai"| B1
     C1 -->|"Role tidak valid"| B2
 ```
 
@@ -759,8 +763,10 @@ flowchart LR
     B2["«boundary»\npembelian-tiket/show"]
     C1(("«control»\nPembelianTiketController::createLoket()"))
     C2(("«control»\nPembelianTiketController::storeLoket()"))
+    C3(("«control»\nPembayaranService::catatPembayaranTunai()"))
     E1[("«entity»\nTiket")]
     E2[("«entity»\nPembelianTiket")]
+    E3[("«entity»\nPembayaran")]
 
     A --> B1
     B1 --> C1
@@ -769,6 +775,9 @@ flowchart LR
     B1 --> C2
     C2 --> E1
     C2 --> E2
+    C2 --> C3
+    C3 --> E2
+    C3 --> E3
     C2 --> B2
 ```
 
@@ -894,16 +903,24 @@ flowchart LR
     B2["«boundary»\npenyewaan/show"]
     C1(("«control»\nPenyewaanController::createLoket()"))
     C2(("«control»\nPenyewaanController::storeLoket()"))
+    C3(("«control»\nPenyewaanService::isBentrok()/hitungTotalHarga()"))
+    C4(("«control»\nPembayaranService::catatPembayaranTunai()"))
     E1[("«entity»\nFasilitasSewa")]
     E2[("«entity»\nPenyewaan")]
+    E3[("«entity»\nPembayaran")]
 
     A --> B1
     B1 --> C1
+    C1 --> C3
     C1 --> E1
     C1 --> B1
     B1 --> C2
+    C2 --> C3
+    C3 --> E2
     C2 --> E1
     C2 --> E2
+    C2 --> C4
+    C4 --> E3
     C2 --> B2
 ```
 
@@ -948,6 +965,7 @@ flowchart LR
     B3["«boundary»\npengunjung/sewa/show"]
     C1(("«control»\nPembayaranController::createOnline()"))
     C2(("«control»\nPembayaranController::storeOnline()"))
+    C3(("«control»\nPembayaranService::buatPembayaranOnline()"))
     E1[("«entity»\nPembelianTiket")]
     E2[("«entity»\nPenyewaan")]
     E3[("«entity»\nPembayaran")]
@@ -960,7 +978,8 @@ flowchart LR
     B1 --> C2
     C2 --> E1
     C2 --> E2
-    C2 --> E3
+    C2 --> C3
+    C3 --> E3
     C2 -->|"jenis = tiket"| B2
     C2 -->|"jenis = sewa"| B3
 ```
@@ -1018,15 +1037,17 @@ flowchart LR
     A(["Actor: Admin / Kasir"])
     B1["«boundary»\npembayaran/show"]
     C1(("«control»\nPembayaranController::verifikasi()"))
+    C2(("«control»\nPembayaranService::verifikasi()"))
     E1[("«entity»\nPembayaran")]
     E2[("«entity»\nPembelianTiket")]
     E3[("«entity»\nPenyewaan")]
 
     A --> B1
     B1 --> C1
-    C1 --> E1
-    C1 --> E2
-    C1 --> E3
+    C1 --> C2
+    C2 --> E1
+    C2 --> E2
+    C2 --> E3
     C1 --> B1
 ```
 
@@ -1036,11 +1057,13 @@ flowchart LR
     A(["Actor: Admin / Kasir"])
     B1["«boundary»\npembayaran/show"]
     C1(("«control»\nPembayaranController::tolak()"))
+    C2(("«control»\nPembayaranService::tolak()"))
     E1[("«entity»\nPembayaran")]
 
     A --> B1
     B1 --> C1
-    C1 --> E1
+    C1 --> C2
+    C2 --> E1
     C1 --> B1
 ```
 
@@ -1175,5 +1198,5 @@ flowchart LR
 | **Jumlah & Nama Boundary (`«boundary»`)** | **48 / 48 Cocok** | Seluruh 48 file `.blade.php` (`welcome`, `public/*`, `auth/*`, `profile/edit`, `errors/403`, `dashboard`, `users/*`, `profil-wisata/*`, `tikets/*`, `fasilitas-sewa/*`, `pengunjung/*`, `pembelian-tiket/*`, `penyewaan/*`, `pembayaran/*`, `laporan/*`) sama persis tanpa `layouts/`, `components/`, dan `partials/`. |
 | **Jumlah & Nama Control (`«control»`)** | **20 / 20 Cocok** | Seluruh 20 class Controller beserta seluruh `public function` aslinya terpetakan 100% identik dengan `CLASS_DIAGRAM.md`. |
 | **Jumlah & Nama Entity (`«entity»`)** | **7 / 7 Cocok** | `User`, `ProfilWisata`, `Tiket`, `FasilitasSewa`, `PembelianTiket`, `Penyewaan`, dan `Pembayaran` sama persis. |
-| **Bebas Lapisan Service / Export** | **Terpenuhi** | Tidak ada kelas `LaporanService`, `PenyewaanService`, `PembayaranService`, maupun `LaporanExport` pada seluruh diagram; relasi langsung `Control → Entity`. |
+| **Service / Export / Command** | **Terdokumentasi** | `LaporanService`, `PenyewaanService`, `PembayaranService`, `PembayaranLoketBackfillService`, `LaporanExport`, serta command `booking:kedaluwarsa` dan `pembayaran:backfill-loket` dimodelkan sebagai `«control»` pendukung pada alur yang relevan. |
 | **Kepatuhan Aturan Relasi ICONIX** | **0 Pelanggaran** | Tidak ada koneksi langsung `Actor → Control`, `Actor → Entity`, maupun `Boundary → Entity` pada seluruh 56 diagram. |

@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Exports\LaporanExport;
 use App\Models\FasilitasSewa;
-use App\Models\Pembayaran;
 use App\Models\PembelianTiket;
 use App\Models\Penyewaan;
 use App\Models\ProfilWisata;
@@ -22,7 +22,9 @@ class DashboardKpiTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $owner;
+
     private User $kasir;
 
     protected function setUp(): void
@@ -39,7 +41,7 @@ class DashboardKpiTest extends TestCase
         return Tiket::create([
             'nama_tiket' => $nama,
             'harga' => $harga,
-            'keterangan' => 'Keterangan ' . $nama,
+            'keterangan' => 'Keterangan '.$nama,
             'aktif' => $aktif,
         ]);
     }
@@ -49,7 +51,7 @@ class DashboardKpiTest extends TestCase
         return PembelianTiket::create([
             'kode_tiket' => PembelianTiket::generateKodeTiket(),
             'user_id' => null,
-            'nama_pembeli' => 'Pembeli ' . $status,
+            'nama_pembeli' => 'Pembeli '.$status,
             'tiket_id' => $tiket->id,
             'jumlah' => $jumlah,
             'total_harga' => $jumlah * (float) $tiket->harga,
@@ -77,7 +79,7 @@ class DashboardKpiTest extends TestCase
             'kode_sewa' => Penyewaan::generateKodeSewa(),
             'user_id' => null,
             'fasilitas_sewa_id' => $fasilitas->id,
-            'nama_penyewa' => 'Penyewa ' . $status,
+            'nama_penyewa' => 'Penyewa '.$status,
             'no_telepon' => '081234567890',
             'tanggal_mulai' => $tanggalMulai,
             'tanggal_selesai' => $tanggalMulai,
@@ -278,7 +280,7 @@ class DashboardKpiTest extends TestCase
         $this->assertFalse($validatorKuat->fails());
 
         $this->assertNotEmpty(config('pembayaran.qris'));
-        $this->assertTrue(class_exists(\App\Exports\LaporanExport::class));
+        $this->assertTrue(class_exists(LaporanExport::class));
         $this->assertSame(['admin', 'owner', 'kasir', 'pengunjung'], Role::values());
     }
 
@@ -301,7 +303,7 @@ class DashboardKpiTest extends TestCase
         $envAwal = $app['env'];
         try {
             $app['env'] = 'production';
-            (new DatabaseSeeder())->run();
+            (new DatabaseSeeder)->run();
         } finally {
             $app['env'] = $envAwal;
         }
@@ -312,7 +314,7 @@ class DashboardKpiTest extends TestCase
 
         // Environment testing -> akun demo dibuat dengan password default (local/testing only)
         $app['env'] = 'testing';
-        (new DatabaseSeeder())->run();
+        (new DatabaseSeeder)->run();
         $this->assertSame(5, User::whereIn('email', $demoEmails)->count());
     }
 

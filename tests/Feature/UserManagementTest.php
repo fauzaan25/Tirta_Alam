@@ -12,8 +12,11 @@ class UserManagementTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $owner;
+
     protected User $kasir;
+
     protected User $pengunjung;
 
     protected function setUp(): void
@@ -198,4 +201,3 @@ class UserManagementTest extends TestCase
         $response->assertSee($this->pengunjung->nama);
     }
 }
-

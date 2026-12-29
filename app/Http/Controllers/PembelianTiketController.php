@@ -83,8 +83,8 @@ class PembelianTiketController extends Controller
         if ($user->jumlahBookingMenunggu() >= $user::MAKS_BOOKING_MENUNGGU) {
             return back()
                 ->withInput()
-                ->withErrors(['jumlah' => 'Batas maksimal ' . $user::MAKS_BOOKING_MENUNGGU . ' pesanan berstatus menunggu telah tercapai. Selesaikan atau batalkan pesanan sebelumnya terlebih dahulu.'])
-                ->with('error', 'Anda masih memiliki ' . $user::MAKS_BOOKING_MENUNGGU . ' pesanan (tiket/penyewaan) berstatus menunggu. Selesaikan pembayaran atau batalkan pesanan sebelumnya.');
+                ->withErrors(['jumlah' => 'Batas maksimal '.$user::MAKS_BOOKING_MENUNGGU.' pesanan berstatus menunggu telah tercapai. Selesaikan atau batalkan pesanan sebelumnya terlebih dahulu.'])
+                ->with('error', 'Anda masih memiliki '.$user::MAKS_BOOKING_MENUNGGU.' pesanan (tiket/penyewaan) berstatus menunggu. Selesaikan pembayaran atau batalkan pesanan sebelumnya.');
         }
 
         // Hitung total harga di sisi server agar aman dari manipulasi client
@@ -107,12 +107,12 @@ class PembelianTiketController extends Controller
         if ($gratis) {
             return redirect()
                 ->route('pembelian-tiket.pengunjung.show', $pembelian)
-                ->with('success', 'Pemesanan tiket gratis berhasil dengan kode ' . $pembelian->kode_tiket . ' dan langsung terverifikasi (lunas).');
+                ->with('success', 'Pemesanan tiket gratis berhasil dengan kode '.$pembelian->kode_tiket.' dan langsung terverifikasi (lunas).');
         }
 
         return redirect()
             ->route('pembelian-tiket.pengunjung.show', $pembelian)
-            ->with('success', 'Pemesanan tiket berhasil dibuat dengan kode ' . $pembelian->kode_tiket . '. Status saat ini: Menunggu.');
+            ->with('success', 'Pemesanan tiket berhasil dibuat dengan kode '.$pembelian->kode_tiket.'. Status saat ini: Menunggu.');
     }
 
     /**
@@ -147,7 +147,7 @@ class PembelianTiketController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("kode_tiket LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("nama_pembeli LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("nama_pembeli LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 
@@ -237,7 +237,7 @@ class PembelianTiketController extends Controller
 
         return redirect()
             ->route('pembelian-tiket.show', $pembelian)
-            ->with('success', 'Transaksi loket berhasil dicatat dengan kode ' . $pembelian->kode_tiket . '. Struk tiket siap dicetak.');
+            ->with('success', 'Transaksi loket berhasil dicatat dengan kode '.$pembelian->kode_tiket.'. Struk tiket siap dicetak.');
     }
 
     /**
@@ -290,15 +290,15 @@ class PembelianTiketController extends Controller
         if (! $hasil['ok']) {
             return redirect()
                 ->back()
-                ->withErrors(['status' => 'Transisi status dari "' . $hasil['dari'] . '" ke "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '" tidak diizinkan.'])
-                ->with('error', 'Perubahan status tidak diizinkan: status "' . $hasil['dari'] . '" tidak dapat diubah menjadi "' . (self::STATUS_LIST[$statusBaru] ?? $statusBaru) . '". Verifikasi pembayaran dilakukan melalui menu Pembayaran.');
+                ->withErrors(['status' => 'Transisi status dari "'.$hasil['dari'].'" ke "'.(self::STATUS_LIST[$statusBaru] ?? $statusBaru).'" tidak diizinkan.'])
+                ->with('error', 'Perubahan status tidak diizinkan: status "'.$hasil['dari'].'" tidak dapat diubah menjadi "'.(self::STATUS_LIST[$statusBaru] ?? $statusBaru).'". Verifikasi pembayaran dilakukan melalui menu Pembayaran.');
         }
 
         $pembelianTiket->status = $statusBaru;
 
         return redirect()
             ->back()
-            ->with('success', 'Status tiket ' . $pembelianTiket->kode_tiket . ' berhasil diubah menjadi "' . $hasil['status_label'] . '".');
+            ->with('success', 'Status tiket '.$pembelianTiket->kode_tiket.' berhasil diubah menjadi "'.$hasil['status_label'].'".');
     }
 
     /**
@@ -335,6 +335,6 @@ class PembelianTiketController extends Controller
 
         return redirect()
             ->route('pembelian-tiket.index')
-            ->with('success', 'Data pembelian tiket ' . $kode . ' beserta pembayaran terkait berhasil dihapus.');
+            ->with('success', 'Data pembelian tiket '.$kode.' beserta pembayaran terkait berhasil dihapus.');
     }
 }

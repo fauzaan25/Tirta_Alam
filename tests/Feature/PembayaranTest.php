@@ -19,11 +19,17 @@ class PembayaranTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $owner;
+
     protected User $kasir;
+
     protected User $pengunjung;
+
     protected User $pengunjungLain;
+
     protected PembelianTiket $pembelianTiket;
+
     protected Penyewaan $penyewaan;
 
     protected function setUp(): void
@@ -196,7 +202,7 @@ class PembayaranTest extends TestCase
     public function test_kasir_can_record_direct_cash_payment_without_proof_and_auto_verify(): void
     {
         $response = $this->actingAs($this->kasir)->post('/pembayaran/tunai', [
-            'payable_key' => 'tiket:' . $this->pembelianTiket->id,
+            'payable_key' => 'tiket:'.$this->pembelianTiket->id,
             'catatan' => 'Tunai lunas di loket 1.',
         ]);
 
@@ -234,7 +240,7 @@ class PembayaranTest extends TestCase
 
         // Owner diblokir 403 pada semua aksi mutasi
         $this->actingAs($this->owner)->get('/pembayaran/tunai')->assertStatus(403);
-        $this->actingAs($this->owner)->post('/pembayaran/tunai', ['payable_key' => 'tiket:' . $this->pembelianTiket->id])->assertStatus(403);
+        $this->actingAs($this->owner)->post('/pembayaran/tunai', ['payable_key' => 'tiket:'.$this->pembelianTiket->id])->assertStatus(403);
         $this->actingAs($this->owner)->patch("/pembayaran/{$pembayaran->id}/verifikasi")->assertStatus(403);
         $this->actingAs($this->owner)->patch("/pembayaran/{$pembayaran->id}/tolak", ['catatan' => 'Tidak sah'])->assertStatus(403);
         $this->actingAs($this->owner)->delete("/pembayaran/{$pembayaran->id}")->assertStatus(403);

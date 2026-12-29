@@ -101,7 +101,7 @@ class PublicController extends Controller
             [$pattern, $escape] = self::polaLikeAman(trim($request->search));
             $query->where(function ($q) use ($pattern, $escape) {
                 $q->whereRaw("nama LIKE ? ESCAPE '{$escape}'", [$pattern])
-                  ->orWhereRaw("fasilitas LIKE ? ESCAPE '{$escape}'", [$pattern]);
+                    ->orWhereRaw("fasilitas LIKE ? ESCAPE '{$escape}'", [$pattern]);
             });
         }
 

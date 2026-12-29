@@ -44,4 +44,3 @@ class Tiket extends Model
         return $this->hasMany(PembelianTiket::class, 'tiket_id');
     }
 }
-

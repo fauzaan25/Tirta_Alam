@@ -12,7 +12,7 @@ class CheckRole
     /**
      * Memeriksa apakah pengguna yang login memiliki salah satu role yang diizinkan.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string  ...$roles
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
@@ -32,4 +32,3 @@ class CheckRole
         abort(403, 'Anda tidak memiliki hak akses untuk membuka halaman ini.');
     }
 }
-

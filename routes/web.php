@@ -41,14 +41,12 @@ Route::get('/aula-penginapan/{fasilitasSewa}', [PublicController::class, 'sewaSh
     ->whereNumber('fasilitasSewa')
     ->name('sewa.show');
 
-
 // ============================================================
 // RUTE DASHBOARD OPERASIONAL (Admin, Owner, Kasir)
 // ============================================================
 Route::middleware(['auth', 'role:admin,owner,kasir'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
-
 
 // ============================================================
 // MODUL KF-03: KELOLA PENGGUNA
@@ -69,7 +67,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-
 // ============================================================
 // MODUL KF-04: KELOLA PROFIL WISATA
 // ============================================================
@@ -88,7 +85,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/profil-wisata/{profilWisata}', [ProfilWisataController::class, 'destroy'])->name('profil-wisata.destroy');
     });
 });
-
 
 // ============================================================
 // MODUL KF-05: KELOLA TIKET MASUK
@@ -109,7 +105,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/tikets/{tiket}', [TiketController::class, 'destroy'])->name('tikets.destroy');
     });
 });
-
 
 // ============================================================
 // MODUL KF-06: PEMBELIAN TIKET (PENGUNJUNG & OPERASIONAL LOKET)
@@ -157,7 +152,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-
 // ============================================================
 // MODUL KF-07: PENYEWAAN AULA & PENGINAPAN
 // ============================================================
@@ -204,7 +198,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-
 // ============================================================
 // MODUL KF-08: KELOLA DATA AULA DAN PENGINAPAN (FASILITAS SEWA)
 // ============================================================
@@ -232,7 +225,6 @@ Route::middleware('auth')->group(function () {
             ->name('fasilitas-sewa.show');
     });
 });
-
 
 // ============================================================
 // MODUL KF-09: KELOLA PEMBAYARAN (UPLOAD BUKTI, VERIFIKASI, & TUNAI)
@@ -284,7 +276,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-
 // ============================================================
 // MODUL KF-10: LAPORAN OPERASIONAL (LIHAT, CETAK, EKSPOR PDF & EXCEL)
 // ============================================================
@@ -301,7 +292,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
     });
 });
-
 
 // ============================================================
 // PENGATURAN PROFIL AKUN (Semua Role yang Login)

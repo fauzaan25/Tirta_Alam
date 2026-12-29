@@ -21,9 +21,13 @@ class AdminGuardTest extends TestCase
     use RefreshDatabase;
 
     private User $admin1;
+
     private User $admin2;
+
     private User $owner;
+
     private User $kasir;
+
     private User $pengunjung;
 
     protected function setUp(): void
@@ -141,7 +145,7 @@ class AdminGuardTest extends TestCase
         foreach (['alllowercase1', 'ALLUPPERCASE1', 'NoNumberHere', 'Sht1'] as $lemah) {
             $this->actingAs($this->admin1)->post(route('users.store'), [
                 'nama' => 'User Baru',
-                'email' => 'baru.' . md5($lemah) . '@example.com',
+                'email' => 'baru.'.md5($lemah).'@example.com',
                 'no_telepon' => '081200011122',
                 'role' => 'kasir',
                 'password' => $lemah,
@@ -319,7 +323,7 @@ class AdminGuardTest extends TestCase
             $tiket = PembelianTiket::create([
                 'kode_tiket' => $kode,
                 'user_id' => null,
-                'nama_pembeli' => 'Pelanggan ' . $kode,
+                'nama_pembeli' => 'Pelanggan '.$kode,
                 'tiket_id' => $tiketMaster->id,
                 'jumlah' => 1,
                 'total_harga' => 20000,
@@ -329,8 +333,8 @@ class AdminGuardTest extends TestCase
                 'dibuat_oleh' => $this->kasir->id,
             ]);
 
-            $path = 'bukti-pembayaran/' . $namaFile;
-            Storage::disk('local')->put($path, 'isi-' . $namaFile);
+            $path = 'bukti-pembayaran/'.$namaFile;
+            Storage::disk('local')->put($path, 'isi-'.$namaFile);
 
             $bayar = Pembayaran::create([
                 'payable_type' => $tiket->getMorphClass(),
@@ -354,18 +358,18 @@ class AdminGuardTest extends TestCase
         // Tombol/form hapus tidak dirender untuk pembayaran diverifikasi
         $this->actingAs($this->admin1)->get(route('pembayaran.index'))
             ->assertOk()
-            ->assertDontSee('action="' . $urlHapusVerified . '"', false)
-            ->assertSee('action="' . route('pembayaran.destroy', $menunggu) . '"', false)
-            ->assertSee('action="' . route('pembayaran.destroy', $ditolak) . '"', false);
+            ->assertDontSee('action="'.$urlHapusVerified.'"', false)
+            ->assertSee('action="'.route('pembayaran.destroy', $menunggu).'"', false)
+            ->assertSee('action="'.route('pembayaran.destroy', $ditolak).'"', false);
 
         $this->actingAs($this->admin1)->get(route('pembayaran.show', $verified))
             ->assertOk()
-            ->assertDontSee('action="' . $urlHapusVerified . '"', false)
+            ->assertDontSee('action="'.$urlHapusVerified.'"', false)
             ->assertSee('tidak dapat dihapus secara mandiri');
 
         $this->actingAs($this->admin1)->get(route('pembayaran.show', $menunggu))
             ->assertOk()
-            ->assertSee('action="' . route('pembayaran.destroy', $menunggu) . '"', false);
+            ->assertSee('action="'.route('pembayaran.destroy', $menunggu).'"', false);
 
         // Policy menolak delete pada pembayaran diverifikasi, mengizinkan admin untuk menunggu/ditolak
         $this->assertFalse($this->admin1->can('delete', $verified));

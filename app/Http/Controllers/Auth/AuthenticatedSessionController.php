@@ -34,7 +34,7 @@ class AuthenticatedSessionController extends Controller
         // Admin, Owner, Kasir -> diarahkan ke dashboard operasional (/dashboard)
         // Pengunjung -> diarahkan ke beranda pengunjung (/)
         if ($user && $user->role === 'pengunjung') {
-            return redirect()->intended(url('/'))->with('success', 'Selamat datang kembali, ' . $user->nama . '!');
+            return redirect()->intended(url('/'))->with('success', 'Selamat datang kembali, '.$user->nama.'!');
         }
 
         return redirect()->intended(route('dashboard', absolute: false));

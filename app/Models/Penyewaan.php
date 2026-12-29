@@ -69,16 +69,16 @@ class Penyewaan extends Model
      */
     public static function generateKodeSewa(): string
     {
-        $prefix = 'SWA-' . now()->format('Ymd') . '-';
+        $prefix = 'SWA-'.now()->format('Ymd').'-';
 
-        $lastKode = static::where('kode_sewa', 'like', $prefix . '%')
+        $lastKode = static::where('kode_sewa', 'like', $prefix.'%')
             ->orderByDesc('kode_sewa')
             ->value('kode_sewa');
 
         $nextNumber = $lastKode ? ((int) substr($lastKode, -4)) + 1 : 1;
 
         do {
-            $kode = $prefix . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+            $kode = $prefix.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
             $nextNumber++;
         } while (static::where('kode_sewa', $kode)->exists());
 
@@ -230,7 +230,7 @@ class Penyewaan extends Model
             ->when($abaikanId, fn ($q) => $q->where('id', '!=', $abaikanId))
             ->where(function ($q) use ($tanggalMulai, $tanggalSelesai) {
                 $q->whereDate('tanggal_mulai', '<=', $tanggalSelesai)
-                  ->whereDate('tanggal_selesai', '>=', $tanggalMulai);
+                    ->whereDate('tanggal_selesai', '>=', $tanggalMulai);
             });
     }
 }

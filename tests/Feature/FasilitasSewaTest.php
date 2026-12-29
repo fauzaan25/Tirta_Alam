@@ -13,11 +13,17 @@ class FasilitasSewaTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $owner;
+
     protected User $kasir;
+
     protected User $pengunjung;
+
     protected FasilitasSewa $aula;
+
     protected FasilitasSewa $penginapanMurah;
+
     protected FasilitasSewa $penginapanMahal;
 
     protected function setUp(): void

@@ -17,6 +17,6 @@ abstract class Controller
         $escaped = addcslashes($search, '%_\\');
         $escapeChar = DB::connection()->getDriverName() === 'sqlite' ? '\\' : '\\\\';
 
-        return ['%' . $escaped . '%', $escapeChar];
+        return ['%'.$escaped.'%', $escapeChar];
     }
 }
